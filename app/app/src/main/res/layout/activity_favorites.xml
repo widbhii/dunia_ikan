@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/favoritesRoot" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:orientation="vertical"
+    android:padding="20dp" android:background="#F8FAFD">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/btnBackFavorites" android:layout_width="44dp"
+            android:layout_height="48dp" android:gravity="center" android:text="‹"
+            android:textSize="34sp" android:textColor="#14335D" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:text="Produk Favorit" android:textSize="22sp"
+            android:textStyle="bold" android:textColor="#14335D" />
+        <TextView android:id="@+id/btnClearFavorites" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Hapus semua" android:textSize="12sp"
+            android:textColor="#0077B6" />
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="44dp" android:paddingBottom="16dp"
+        android:text="Simpan ikan dan perlengkapan yang kamu suka." android:textSize="13sp"
+        android:textColor="#64748B" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:fillViewport="true">
+        <LinearLayout android:id="@+id/favoritesList" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+    <TextView android:id="@+id/btnExploreFavorites" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="12dp" android:padding="14dp"
+        android:gravity="center" android:text="Jelajahi Katalog" android:textColor="#FFFFFF"
+        android:textStyle="bold" android:background="@drawable/bg_primary_pill" />
+</LinearLayout>

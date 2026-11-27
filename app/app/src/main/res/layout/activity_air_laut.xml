@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5FAFC">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Katalog Ikan Air Laut"
+            android:textColor="#087E8B"
+            android:textSize="25sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Jelajahi keindahan ikan hias air laut."
+            android:textColor="#607D8B"
+            android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            android:padding="18dp"
+            android:background="#FFFFFF"
+            android:text="🐠  Ikan Badut (Clownfish)\n\nIkan laut berwarna oranye dengan garis putih."
+            android:textColor="#173B4D"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:padding="18dp"
+            android:background="#FFFFFF"
+            android:text="🐟  Ikan Blue Tang\n\nIkan laut berwarna biru dengan bentuk tubuh unik."
+            android:textColor="#173B4D"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:padding="18dp"
+            android:background="#FFFFFF"
+            android:text="🐠  Ikan Lionfish\n\nIkan laut dengan sirip panjang dan corak menarik."
+            android:textColor="#173B4D"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:padding="18dp"
+            android:background="#FFFFFF"
+            android:text="🐟  Ikan Butterflyfish\n\nIkan laut dengan warna dan pola yang indah."
+            android:textColor="#173B4D"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+</ScrollView>

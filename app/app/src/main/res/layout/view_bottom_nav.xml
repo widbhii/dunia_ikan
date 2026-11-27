@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/bottomNav"
+    android:layout_width="match_parent"
+    android:layout_height="58dp"
+    android:orientation="horizontal"
+    android:gravity="center"
+    android:background="#102344"
+    android:elevation="10dp">
+
+    <LinearLayout
+        android:id="@+id/navHome"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/iconNavHome"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="⌂"
+            android:textColor="#AAB8CC"
+            android:textSize="20sp" />
+
+        <TextView
+            android:id="@+id/labelNavHome"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Beranda"
+            android:textColor="#AAB8CC"
+            android:textSize="9sp" />
+
+        <View
+            android:id="@+id/indicatorHome"
+            android:layout_width="24dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/navCatalog"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/iconNavCatalog"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="▦"
+            android:textColor="#AAB8CC"
+            android:textSize="19sp" />
+
+        <TextView
+            android:id="@+id/labelNavCatalog"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Katalog"
+            android:textColor="#AAB8CC"
+            android:textSize="9sp" />
+
+        <View
+            android:id="@+id/indicatorCatalog"
+            android:layout_width="24dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/navGuide"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/iconNavGuide"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="♧"
+            android:textColor="#AAB8CC"
+            android:textSize="19sp" />
+
+        <TextView
+            android:id="@+id/labelNavGuide"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Panduan"
+            android:textColor="#AAB8CC"
+            android:textSize="9sp" />
+
+        <View
+            android:id="@+id/indicatorGuide"
+            android:layout_width="24dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/navProfile"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/iconNavProfile"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="♙"
+            android:textColor="#AAB8CC"
+            android:textSize="19sp" />
+
+        <TextView
+            android:id="@+id/labelNavProfile"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Akun"
+            android:textColor="#AAB8CC"
+            android:textSize="9sp" />
+
+        <View
+            android:id="@+id/indicatorProfile"
+            android:layout_width="24dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="2dp" />
+    </LinearLayout>
+
+</LinearLayout>

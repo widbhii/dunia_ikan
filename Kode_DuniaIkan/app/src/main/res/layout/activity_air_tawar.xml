@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5FAFC">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Katalog Ikan Air Tawar"
+            android:textColor="#087E8B"
+            android:textSize="25sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Jelajahi berbagai jenis ikan hias air tawar."
+            android:textColor="#607D8B"
+            android:textSize="15sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="25dp"
+            android:padding="18dp"
+            android:background="#FFFFFF"
+            android:text="🐠  Ikan Cupang\n\nIkan hias yang terkenal dengan warna cerah dan sirip yang indah."
+            android:textColor="#173B4D"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:padding="18dp"
+            android:background="#FFFFFF"
+            android:text="🐟  Ikan Guppy\n\nIkan berukuran kecil dengan beragam corak dan warna."
+            android:textColor="#173B4D"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:padding="18dp"
+            android:background="#FFFFFF"
+            android:text="🐠  Ikan Koi\n\nIkan hias dengan pola warna yang menarik."
+            android:textColor="#173B4D"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:padding="18dp"
+            android:background="#FFFFFF"
+            android:text="🐟  Ikan Mas Koki\n\nIkan hias air tawar dengan bentuk tubuh yang unik."
+            android:textColor="#173B4D"
+            android:textSize="16sp" />
+
+    </LinearLayout>
+</ScrollView>

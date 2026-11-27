@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panduanRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#071326">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/panduanScroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/panduanContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#071326">
+
+                <FrameLayout
+                    android:id="@+id/panduanHero"
+                    android:layout_width="match_parent"
+                    android:layout_height="340dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/aquarium_poster_mobile"
+                        android:scaleType="centerCrop"
+                        android:contentDescription="Aquascape Dunia Ikan" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#99061020" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center_vertical"
+                        android:orientation="vertical"
+                        android:paddingStart="22dp"
+                        android:paddingEnd="22dp"
+                        android:paddingTop="58dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_panduan_chip_active"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="6dp"
+                            android:paddingBottom="6dp"
+                            android:text="PUSAT EDUKASI AQUARIST"
+                            android:textColor="#FFFFFF"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="Panduan Perawatan &amp; Diagnosa Ikan"
+                            android:textColor="#FFFFFF"
+                            android:textSize="27sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tvJumlahPanduan"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Panduan aktif"
+                            android:textColor="#D6E7F6"
+                            android:textSize="12sp" />
+
+                        <EditText
+                            android:id="@+id/etCariPanduan"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="20dp"
+                            android:background="@drawable/bg_panduan_field"
+                            android:hint="Cari penyakit, gejala, atau jenis ikan..."
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:singleLine="true"
+                            android:textColor="#10233D"
+                            android:textColorHint="#75849A"
+                            android:textSize="12sp"
+                            android:inputType="text" />
+                    </LinearLayout>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:id="@+id/panduanSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="22dp"
+                    android:paddingBottom="28dp">
+
+                    <TextView
+                        android:id="@+id/tvTopikPanduan"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Jelajahi Berdasarkan Topik"
+                        android:textColor="#FFFFFF"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:scrollbars="none">
+
+                        <LinearLayout
+                            android:id="@+id/containerKategoriPanduan"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal" />
+                    </HorizontalScrollView>
+
+                    <TextView
+                        android:id="@+id/tvSemuaPanduan"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="25dp"
+                        android:text="Semua Panduan Perawatan"
+                        android:textColor="#FFFFFF"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvHasilPanduan"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:textColor="#9EADC2"
+                        android:textSize="11sp" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvPanduan"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:nestedScrollingEnabled="false" />
+
+                    <TextView
+                        android:id="@+id/tvKosongPanduan"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:padding="24dp"
+                        android:text="Tidak ada panduan yang cocok. Coba kata kunci lain."
+                        android:textColor="#AAB8CC"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Header glass menumpuk di atas hero -->
+        <LinearLayout
+            android:id="@+id/panduanHeader"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_gravity="top"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp"
+            android:background="#A6070E1B"
+            android:elevation="12dp">
+
+            <TextView
+                android:id="@+id/btnBackPanduan"
+                android:layout_width="30dp"
+                android:layout_height="42dp"
+                android:gravity="center"
+                android:text="‹"
+                android:textColor="#FFFFFF"
+                android:textSize="30sp" />
+
+            <ImageView
+                android:id="@+id/logoPanduan"
+                android:layout_width="108dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="4dp"
+                android:src="@drawable/brand_logo_white"
+                android:scaleType="fitCenter"
+                android:contentDescription="Dunia Ikan" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/btnSearchHeader"
+                android:layout_width="30dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="⌕"
+                android:textColor="#FFFFFF"
+                android:textSize="23sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/btnTheme"
+                    android:layout_width="32dp"
+                    android:layout_height="27dp"
+                    android:gravity="center"
+                    android:text="☾"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/tvThemeLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mode terang"
+                    android:textColor="#CBD5E1"
+                    android:textSize="8sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnCartHeader"
+                android:layout_width="30dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="🛒"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/btnDaftarHeader"
+                android:layout_width="54dp"
+                android:layout_height="33dp"
+                android:gravity="center"
+                android:text="Daftar"
+                android:textColor="#14335D"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_panduan_chip_active" />
+
+            <TextView
+                android:id="@+id/btnMenuPanduan"
+                android:layout_width="34dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="☰"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp" />
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:background="#102344"
+        android:elevation="10dp">
+
+        <LinearLayout
+            android:id="@+id/navHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView android:id="@+id/iconNavHome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⌂" android:textColor="#AAB8CC" android:textSize="20sp" />
+            <TextView android:id="@+id/labelNavHome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Beranda" android:textColor="#AAB8CC" android:textSize="9sp" />
+            <View android:id="@+id/indicatorHome" android:layout_width="24dp" android:layout_height="2dp" android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navCatalog"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView android:id="@+id/iconNavCatalog" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="▦" android:textColor="#AAB8CC" android:textSize="19sp" />
+            <TextView android:id="@+id/labelNavCatalog" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Katalog" android:textColor="#AAB8CC" android:textSize="9sp" />
+            <View android:id="@+id/indicatorCatalog" android:layout_width="24dp" android:layout_height="2dp" android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navGuide"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView android:id="@+id/iconNavGuide" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="♧" android:textColor="#55C9ED" android:textSize="19sp" />
+            <TextView android:id="@+id/labelNavGuide" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Panduan" android:textColor="#55C9ED" android:textSize="9sp" />
+            <View android:id="@+id/indicatorGuide" android:layout_width="24dp" android:layout_height="2dp" android:layout_marginTop="2dp" android:background="#55C9ED" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navProfile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+            <TextView android:id="@+id/iconNavProfile" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="♙" android:textColor="#AAB8CC" android:textSize="19sp" />
+            <TextView android:id="@+id/labelNavProfile" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Akun" android:textColor="#AAB8CC" android:textSize="9sp" />
+            <View android:id="@+id/indicatorProfile" android:layout_width="24dp" android:layout_height="2dp" android:layout_marginTop="2dp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

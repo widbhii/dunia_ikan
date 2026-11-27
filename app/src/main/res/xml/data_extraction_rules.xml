@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:hardwareAccelerated="true"
+        android:theme="@style/Theme.DuniaIkan">
+
+        <!-- SPLASH SCREEN -->
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- HOME LAMA -->
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false" />
+
+        <!-- LOGIN -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- REGISTER -->
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- MAIN / BERANDA -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- KOMUNITAS -->
+        <activity
+            android:name=".CommunityActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- KIKO AI -->
+        <activity
+            android:name=".KikoActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- KATALOG -->
+        <activity
+            android:name=".KatalogActivity"
+            android:exported="false" />
+
+        <!-- KERANJANG -->
+        <activity
+            android:name=".CartActivity"
+            android:exported="false" />
+
+        <!-- PESANAN -->
+        <activity
+            android:name=".OrdersActivity"
+            android:exported="false" />
+
+        <!-- FAVORIT -->
+        <activity
+            android:name=".FavoriteActivity"
+            android:exported="false" />
+
+        <!-- DETAIL PRODUK -->
+        <activity
+            android:name=".DetailProdukActivity"
+            android:exported="false"
+            android:parentActivityName=".KatalogActivity" />
+
+        <!-- AIR TAWAR -->
+        <activity
+            android:name=".AirTawarActivity"
+            android:exported="false" />
+
+        <!-- AIR LAUT -->
+        <activity
+            android:name=".AirLautActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- PANDUAN -->
+        <activity
+            android:name=".PanduanActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- DETAIL PANDUAN -->
+        <activity
+            android:name=".PanduanDetailActivity"
+            android:exported="false"
+            android:parentActivityName=".PanduanActivity" />
+
+    </application>
+
+</manifest>

@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/bottomNav"
+    android:layout_width="match_parent"
+    android:layout_height="68dp"
+    android:orientation="horizontal"
+    android:gravity="center"
+    android:background="#FFFFFF"
+    android:elevation="8dp">
+
+    <!-- HOME -->
+    <LinearLayout
+        android:id="@+id/navHome"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground">
+
+        <View
+            android:id="@+id/indicatorHome"
+            android:layout_width="28dp"
+            android:layout_height="3dp"
+            android:background="#55C9ED"
+            android:visibility="invisible" />
+
+        <ImageView
+            android:id="@+id/iconNavHome"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="5dp"
+            android:src="@drawable/ic_nav_home"
+            android:contentDescription="Home" />
+
+        <TextView
+            android:id="@+id/labelNavHome"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="Home"
+            android:textSize="11sp"
+            android:textColor="#78849A" />
+    </LinearLayout>
+
+    <!-- KATALOG -->
+    <LinearLayout
+        android:id="@+id/navCatalog"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground">
+
+        <View
+            android:id="@+id/indicatorCatalog"
+            android:layout_width="28dp"
+            android:layout_height="3dp"
+            android:background="#55C9ED"
+            android:visibility="invisible" />
+
+        <ImageView
+            android:id="@+id/iconNavCatalog"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="5dp"
+            android:src="@drawable/ic_nav_catalog"
+            android:contentDescription="Katalog" />
+
+        <TextView
+            android:id="@+id/labelNavCatalog"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="Katalog"
+            android:textSize="11sp"
+            android:textColor="#78849A" />
+    </LinearLayout>
+
+    <!-- PANDUAN -->
+    <LinearLayout
+        android:id="@+id/navGuide"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground">
+
+        <View
+            android:id="@+id/indicatorGuide"
+            android:layout_width="28dp"
+            android:layout_height="3dp"
+            android:background="#55C9ED"
+            android:visibility="invisible" />
+
+        <ImageView
+            android:id="@+id/iconNavGuide"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="5dp"
+            android:src="@drawable/ic_nav_guide"
+            android:contentDescription="Panduan" />
+
+        <TextView
+            android:id="@+id/labelNavGuide"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="Panduan"
+            android:textSize="11sp"
+            android:textColor="#78849A" />
+    </LinearLayout>
+
+    <!-- PROFIL -->
+    <LinearLayout
+        android:id="@+id/navProfile"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground">
+
+        <View
+            android:id="@+id/indicatorProfile"
+            android:layout_width="28dp"
+            android:layout_height="3dp"
+            android:background="#55C9ED"
+            android:visibility="invisible" />
+
+        <ImageView
+            android:id="@+id/iconNavProfile"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginTop="5dp"
+            android:src="@drawable/ic_nav_profile"
+            android:contentDescription="Profil" />
+
+        <TextView
+            android:id="@+id/labelNavProfile"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="Profil"
+            android:textSize="11sp"
+            android:textColor="#78849A" />
+    </LinearLayout>
+
+</LinearLayout>

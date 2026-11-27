@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/kikoRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#071326"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- RUANG UNTUK GLOBAL TOP NAVBAR -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="72dp" />
+
+        <!-- HEADER KIKO -->
+        <LinearLayout
+            android:id="@+id/kikoHeader"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="8dp"
+            android:background="@drawable/bg_kiko_header">
+
+            <TextView
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:gravity="center"
+                android:background="@drawable/bg_kiko_icon_circle"
+                android:text="♧"
+                android:textColor="#31C9E8"
+                android:textSize="25sp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingStart="11dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Kiko"
+                    android:textColor="#FFFFFF"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Asisten Dunia Ikan"
+                    android:textColor="#B8C4D7"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btnKikoTheme"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:layout_marginEnd="2dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Ganti tema"
+                android:padding="9dp"
+                android:src="@drawable/ic_moon"
+                android:tint="#E7EDF7" />
+
+            <ImageButton
+                android:id="@+id/btnKikoClose"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Tutup Kiko"
+                android:padding="9dp"
+                android:src="@android:drawable/ic_menu_close_clear_cancel"
+                android:tint="#E7EDF7" />
+        </LinearLayout>
+
+        <!-- AREA PERCAKAPAN -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="8dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp">
+
+            <!-- WELCOME -->
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/kikoWelcome"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
+
+                    <!-- ILUSTRASI -->
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/ivKikoTileFish"
+                            android:layout_width="58dp"
+                            android:layout_height="58dp"
+                            android:rotation="-9"
+                            android:padding="7dp"
+                            android:background="@drawable/bg_kiko_tile"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/kiko_tile_fish"
+                            android:contentDescription="Ikan" />
+
+                        <ImageView
+                            android:id="@+id/ivKikoTileBook"
+                            android:layout_width="70dp"
+                            android:layout_height="70dp"
+                            android:layout_marginStart="10dp"
+                            android:layout_marginEnd="10dp"
+                            android:padding="8dp"
+                            android:background="@drawable/bg_kiko_tile"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/kiko_tile_book"
+                            android:contentDescription="Panduan ikan" />
+
+                        <ImageView
+                            android:id="@+id/ivKikoTileHealth"
+                            android:layout_width="58dp"
+                            android:layout_height="58dp"
+                            android:rotation="9"
+                            android:padding="7dp"
+                            android:background="@drawable/bg_kiko_tile"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/kiko_tile_health"
+                            android:contentDescription="Kesehatan ikan" />
+                    </LinearLayout>
+
+                    <!-- MASKOT -->
+                    <ImageView
+                        android:id="@+id/ivKikoFloating"
+                        android:layout_width="155dp"
+                        android:layout_height="160dp"
+                        android:layout_marginTop="2dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/kiko_floating"
+                        android:contentDescription="Maskot Kiko" />
+
+                    <!-- JUDUL WELCOME -->
+                    <TextView
+                        android:id="@+id/tvKikoWelcomeTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:gravity="center"
+                        android:text="Ada yang perlu Kiko bantu?"
+                        android:textColor="#F7FAFF"
+                        android:textSize="21sp"
+                        android:textStyle="bold"
+                        android:fontFamily="sans" />
+
+                    <TextView
+                        android:id="@+id/tvKikoWelcomeDesc"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="9dp"
+                        android:gravity="center"
+                        android:lineSpacingExtra="4dp"
+                        android:maxWidth="310dp"
+                        android:text="Halo! Saya Kiko, maskot dan asisten pintar Dunia Ikan. Senang sekali bisa membantu kamu hari ini!"
+                        android:textColor="#C0C9D8"
+                        android:textSize="13sp" />
+
+                </LinearLayout>
+            </ScrollView>
+
+            <!-- RIWAYAT CHAT -->
+            <ScrollView
+                android:id="@+id/kikoMessagesScroll"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:visibility="gone"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:clipToPadding="false"
+                android:scrollbars="vertical">
+
+                <LinearLayout
+                    android:id="@+id/kikoMessages"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+            </ScrollView>
+        </FrameLayout>
+
+        <!-- QUICK PROMPTS -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:overScrollMode="never"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="10dp">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btnKikoPakan"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="16dp"
+                    android:drawableStart="@android:drawable/ic_menu_gallery"
+                    android:drawablePadding="7dp"
+                    android:background="@drawable/bg_kiko_chip"
+                    android:text="Pakan Ikan"
+                    android:textColor="#F5F8FF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/btnKikoJenis"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="16dp"
+                    android:drawableStart="@android:drawable/ic_menu_info_details"
+                    android:drawablePadding="7dp"
+                    android:background="@drawable/bg_kiko_chip"
+                    android:text="Jenis Ikan"
+                    android:textColor="#F5F8FF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/btnKikoSehat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="16dp"
+                    android:drawableStart="@android:drawable/ic_menu_help"
+                    android:drawablePadding="7dp"
+                    android:background="@drawable/bg_kiko_chip"
+                    android:text="Kesehatan Ikan"
+                    android:textColor="#F5F8FF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- MESSAGE COMPOSER -->
+        <LinearLayout
+            android:id="@+id/kikoComposer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginEnd="14dp"
+            android:layout_marginTop="0dp"
+            android:layout_marginBottom="9dp"
+            android:orientation="vertical"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:background="@drawable/bg_kiko_composer">
+
+            <EditText
+                android:id="@+id/etKikoMessage"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:background="@android:color/transparent"
+                android:gravity="center_vertical|start"
+                android:hint="Tanya Kiko..."
+                android:inputType="textCapSentences|textMultiLine"
+                android:imeOptions="actionSend"
+                android:maxLines="3"
+                android:padding="0dp"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#9AA8BD"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvKikoAttachment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:paddingTop="3dp"
+                android:paddingBottom="5dp"
+                android:textColor="#8EDCF0"
+                android:textSize="12sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/btnKikoAttach"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_kiko_action"
+                    android:contentDescription="Lampirkan foto"
+                    android:padding="9dp"
+                    android:src="@android:drawable/ic_menu_add"
+                    android:tint="#39C7E5" />
+
+                <ImageButton
+                    android:id="@+id/btnKikoCamera"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_kiko_action"
+                    android:contentDescription="Ambil foto"
+                    android:padding="9dp"
+                    android:src="@android:drawable/ic_menu_camera"
+                    android:tint="#39C7E5" />
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1" />
+
+                <ImageButton
+                    android:id="@+id/btnKikoSend"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_kiko_send"
+                    android:contentDescription="Kirim pesan"
+                    android:padding="10dp"
+                    android:src="@android:drawable/ic_menu_send"
+                    android:tint="#D7F6FF" />
+
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- GLOBAL BOTTOM NAVBAR -->
+        <include
+            layout="@layout/view_bottom_nav"
+            android:layout_width="match_parent"
+            android:layout_height="68dp" />
+
+    </LinearLayout>
+
+    <!-- GLOBAL TOP NAVBAR -->
+    <include
+        layout="@layout/view_top_nav"
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:layout_gravity="top"
+        android:elevation="12dp" />
+
+</FrameLayout>

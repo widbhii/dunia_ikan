@@ -1,0 +1,492 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/katalogRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#071326">
+
+    <!-- AREA KATALOG DAN NAVBAR ATAS -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- KONTEN YANG DAPAT DI-SCROLL -->
+        <ScrollView
+            android:id="@+id/katalogScroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/katalogContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#071326">
+
+                <!-- BANNER -->
+                <FrameLayout
+                    android:id="@+id/katalogBanner"
+                    android:layout_width="match_parent"
+                    android:layout_height="260dp">
+
+                    <ImageView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/katalog_hero"
+                        android:scaleType="centerCrop"
+                        android:contentDescription="Banner katalog Dunia Ikan" />
+
+                    <View
+                        android:id="@+id/bannerOverlay"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="#66051120" />
+
+                    <TextView
+                        android:id="@+id/tvBannerTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:text="Katalog"
+                        android:textColor="#FFFFFF"
+                        android:textSize="42sp"
+                        android:textStyle="bold" />
+
+                </FrameLayout>
+
+                <!-- KONTEN PRODUK -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:paddingTop="28dp"
+                    android:paddingBottom="26dp">
+
+                    <TextView
+                        android:id="@+id/tvJudulSectionKatalog"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Temukan Ikan Favoritmu"
+                        android:textColor="#FFFFFF"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvJumlahProduk"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Pilihan ikan hias, perlengkapan, dan kebutuhan akuarium"
+                        android:textColor="#9EACC1"
+                        android:textSize="11sp" />
+
+                    <!-- SEARCH -->
+                    <LinearLayout
+                        android:id="@+id/searchContainer"
+                        android:layout_width="match_parent"
+                        android:layout_height="50dp"
+                        android:layout_marginTop="19dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="4dp"
+                        android:background="@drawable/bg_katalog_field">
+
+                        <EditText
+                            android:id="@+id/etCariProduk"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:background="@android:color/transparent"
+                            android:hint="⌕  Cari ikan, filter, tanaman..."
+                            android:paddingStart="12dp"
+                            android:paddingEnd="8dp"
+                            android:singleLine="true"
+                            android:inputType="text"
+                            android:textColor="#FFFFFF"
+                            android:textColorHint="#8392A9"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/btnCariProduk"
+                            android:layout_width="62dp"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:text="Cari"
+                            android:textColor="#14335D"
+                            android:textStyle="bold"
+                            android:textSize="12sp"
+                            android:background="@drawable/bg_katalog_cyan" />
+
+                    </LinearLayout>
+
+                    <!-- FILTER -->
+                    <TextView
+                        android:id="@+id/btnFilterKategori"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginTop="12dp"
+                        android:gravity="center"
+                        android:text="☷   Filter &amp; Kategori Produk"
+                        android:textColor="#FFFFFF"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/bg_katalog_field" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btnAirTawar"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:layout_marginEnd="5dp"
+                            android:text="Air Tawar"
+                            android:textAllCaps="false"
+                            android:textSize="11sp"
+                            android:textColor="#FFFFFF"
+                            android:backgroundTint="#152944" />
+
+                        <Button
+                            android:id="@+id/btnAirLaut"
+                            android:layout_width="0dp"
+                            android:layout_height="42dp"
+                            android:layout_weight="1"
+                            android:layout_marginStart="5dp"
+                            android:text="Air Laut"
+                            android:textAllCaps="false"
+                            android:textSize="11sp"
+                            android:textColor="#FFFFFF"
+                            android:backgroundTint="#152944" />
+
+                    </LinearLayout>
+
+                    <!-- DAFTAR PRODUK -->
+                    <TextView
+                        android:id="@+id/tvProdukTersedia"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:layout_marginBottom="14dp"
+                        android:text="Produk Pilihan"
+                        android:textColor="#FFFFFF"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rvProdukKatalog"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:nestedScrollingEnabled="false" />
+
+                    <TextView
+                        android:id="@+id/tvProdukKosong"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:padding="28dp"
+                        android:text="Produk tidak ditemukan. Coba ubah kata kunci atau filter."
+                        android:textColor="#AAB8CC"
+                        android:textSize="13sp"
+                        android:visibility="gone" />
+
+                    <!-- PAGINATION -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="45dp"
+                        android:layout_marginTop="18dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/btnPrevPage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:gravity="center"
+                            android:paddingStart="15dp"
+                            android:paddingEnd="15dp"
+                            android:text="« Previous"
+                            android:textColor="#AAB8CC"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/tvPageNumber"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:gravity="center"
+                            android:background="@drawable/bg_katalog_cyan"
+                            android:text="1"
+                            android:textColor="#14335D"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/btnNextPage"
+                            android:layout_width="wrap_content"
+                            android:layout_height="36dp"
+                            android:gravity="center"
+                            android:paddingStart="15dp"
+                            android:paddingEnd="15dp"
+                            android:text="Next »"
+                            android:textColor="#AAB8CC"
+                            android:textSize="11sp" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- NAVBAR ATAS: OVERLAY DI ATAS BANNER -->
+        <LinearLayout
+            android:id="@+id/katalogHeader"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_gravity="top"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="10dp"
+            android:background="@drawable/bg_katalog_glass"
+            android:elevation="12dp">
+
+            <TextView
+                android:id="@+id/btnBackKatalog"
+                android:layout_width="30dp"
+                android:layout_height="42dp"
+                android:gravity="center"
+                android:text="‹"
+                android:textColor="#FFFFFF"
+                android:textSize="30sp" />
+
+            <ImageView
+                android:id="@+id/homeLogo"
+                android:layout_width="108dp"
+                android:layout_height="42dp"
+                android:layout_marginStart="4dp"
+                android:src="@drawable/brand_logo_white"
+                android:scaleType="fitCenter"
+                android:contentDescription="Dunia Ikan" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/btnSearchHeader"
+                android:layout_width="30dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="⌕"
+                android:textColor="#FFFFFF"
+                android:textSize="23sp" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/btnTheme"
+                    android:layout_width="32dp"
+                    android:layout_height="27dp"
+                    android:gravity="center"
+                    android:text="☾"
+                    android:textColor="#FFFFFF"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/tvThemeLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Mode terang"
+                    android:textColor="#CBD5E1"
+                    android:textSize="8sp" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/btnCartHeader"
+                android:layout_width="30dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="🛒"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/btnDaftarHeader"
+                android:layout_width="54dp"
+                android:layout_height="33dp"
+                android:gravity="center"
+                android:text="Daftar"
+                android:textColor="#14335D"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:background="@drawable/bg_katalog_cyan" />
+
+            <TextView
+                android:id="@+id/btnMenu"
+                android:layout_width="34dp"
+                android:layout_height="40dp"
+                android:gravity="center"
+                android:text="☰"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp" />
+
+        </LinearLayout>
+
+    </FrameLayout>
+
+    <!-- BOTTOM NAVIGATION -->
+    <LinearLayout
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:background="#102344"
+        android:elevation="10dp">
+
+        <LinearLayout
+            android:id="@+id/navHome"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/iconNavHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⌂"
+                android:textColor="#AAB8CC"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/labelNavHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Beranda"
+                android:textColor="#AAB8CC"
+                android:textSize="9sp" />
+
+            <View
+                android:id="@+id/indicatorHome"
+                android:layout_width="24dp"
+                android:layout_height="2dp"
+                android:layout_marginTop="2dp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navCatalog"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/iconNavCatalog"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="▦"
+                android:textColor="#55C9ED"
+                android:textSize="19sp" />
+
+            <TextView
+                android:id="@+id/labelNavCatalog"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Katalog"
+                android:textColor="#55C9ED"
+                android:textSize="9sp" />
+
+            <View
+                android:id="@+id/indicatorCatalog"
+                android:layout_width="24dp"
+                android:layout_height="2dp"
+                android:layout_marginTop="2dp"
+                android:background="#55C9ED" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navGuide"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/iconNavGuide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="♧"
+                android:textColor="#AAB8CC"
+                android:textSize="19sp" />
+
+            <TextView
+                android:id="@+id/labelNavGuide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Panduan"
+                android:textColor="#AAB8CC"
+                android:textSize="9sp" />
+
+            <View
+                android:id="@+id/indicatorGuide"
+                android:layout_width="24dp"
+                android:layout_height="2dp"
+                android:layout_marginTop="2dp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navProfile"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/iconNavProfile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="♙"
+                android:textColor="#AAB8CC"
+                android:textSize="19sp" />
+
+            <TextView
+                android:id="@+id/labelNavProfile"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Akun"
+                android:textColor="#AAB8CC"
+                android:textSize="9sp" />
+
+            <View
+                android:id="@+id/indicatorProfile"
+                android:layout_width="24dp"
+                android:layout_height="2dp"
+                android:layout_marginTop="2dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</LinearLayout>

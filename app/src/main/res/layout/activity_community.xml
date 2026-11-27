@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/communityRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F4F9FF">
+
+    <!-- NAVBAR ATAS GLOBAL -->
+    <include
+        layout="@layout/view_top_nav" />
+
+    <!-- KONTEN HALAMAN -->
+    <ScrollView
+        android:id="@+id/communityScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="false"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:id="@+id/communityContent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#F4F9FF">
+
+            <FrameLayout
+                android:id="@+id/communityHero"
+                android:layout_width="match_parent"
+                android:layout_height="330dp" />
+
+            <LinearLayout
+                android:id="@+id/communityWorkspace"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="22dp"
+                android:orientation="vertical"
+                android:background="#FFFFFF" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- NAVBAR BAWAH GLOBAL -->
+    <include
+        layout="@layout/view_bottom_nav" />
+
+</LinearLayout>

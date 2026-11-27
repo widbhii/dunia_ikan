@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#FFFFFF" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="58dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="18dp" android:background="#082D3B">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="DUNIA IKAN" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="19sp" />
+            <TextView android:id="@+id/btnLogin" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Masuk" android:textColor="#FFFFFF" android:textStyle="bold" android:padding="10dp" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="300dp">
+            <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/hero_aquarium" android:scaleType="centerCrop" />
+            <View android:layout_width="match_parent" android:layout_height="match_parent" android:background="#99051D2B" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:padding="24dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Join Dunia Ikan" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="30sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Akses langsung ke peternak bersertifikasi di seluruh Indonesia. Temukan mutasi morph langka dan garansi ikan hidup 100% sampai tujuan!" android:textColor="#F0F7F8" android:textSize="14sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="20dp">
+                    <TextView android:id="@+id/btnCatalog" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Jelajahi Katalog" android:textColor="#FFFFFF" android:textStyle="bold" android:background="#008F96" android:paddingHorizontal="16dp" android:paddingVertical="12dp" />
+                    <TextView android:id="@+id/btnRegister" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="Buat Akun" android:textColor="#FFFFFF" android:textStyle="bold" android:background="#66334F5A" android:paddingHorizontal="16dp" android:paddingVertical="12dp" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="24dp" android:paddingBottom="8dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Kategori Toko" android:textColor="#172B38" android:textStyle="bold" android:textSize="21sp" android:paddingHorizontal="18dp" android:paddingBottom="14dp" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/categoryRecycler" android:layout_width="match_parent" android:layout_height="140dp" android:paddingStart="18dp" android:clipToPadding="false" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="16dp" android:paddingBottom="20dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="18dp" android:paddingBottom="14dp">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Produk Terbaru" android:textColor="#172B38" android:textStyle="bold" android:textSize="21sp" />
+                <TextView android:id="@+id/btnAllProducts" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Lihat semua  ›" android:textColor="#008F96" android:textSize="13sp" />
+            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/productRecycler" android:layout_width="match_parent" android:layout_height="190dp" android:paddingStart="18dp" android:clipToPadding="false" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp" android:background="#F0F7F7">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Punya Farm atau Toko Aquascape?" android:textColor="#172B38" android:textStyle="bold" android:textSize="20sp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:text="Gabung dengan komunitas penjual ikan hias dan jangkau lebih banyak penghobi di seluruh Indonesia." android:textColor="#53646D" android:textSize="13sp" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="Buka Toko  →" android:textColor="#008F96" android:textStyle="bold" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="20dp" android:text="© Dunia Ikan" android:textColor="#71818A" android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>
