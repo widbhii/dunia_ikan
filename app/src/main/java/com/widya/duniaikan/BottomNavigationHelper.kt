@@ -1,4 +1,3 @@
-
 package com.widya.duniaikan
 
 import android.app.Activity
@@ -90,20 +89,38 @@ object BottomNavigationHelper {
             bottomNav.findViewById<View>(tab.containerId)
                 ?.setOnClickListener {
 
-                    val destination = when (tab.key) {
-                        "home" -> MainActivity::class.java
-                        "catalog" -> KatalogActivity::class.java
-                        "guide" -> PanduanActivity::class.java
-                        "profile" -> LoginActivity::class.java
-                        else -> null
-                    }
+                    when (tab.key) {
+                        "home" -> {
+                            if (activity !is MainActivity) {
+                                activity.startActivity(
+                                    Intent(activity, MainActivity::class.java)
+                                )
+                            }
+                        }
 
-                    if (destination != null &&
-                        activity.javaClass != destination
-                    ) {
-                        activity.startActivity(
-                            Intent(activity, destination)
-                        )
+                        "catalog" -> {
+                            if (activity !is KatalogActivity) {
+                                activity.startActivity(
+                                    Intent(activity, KatalogActivity::class.java)
+                                )
+                            }
+                        }
+
+                        "guide" -> {
+                            if (activity !is PanduanActivity) {
+                                activity.startActivity(
+                                    Intent(activity, PanduanActivity::class.java)
+                                )
+                            }
+                        }
+
+                        "profile" -> {
+                            if (activity !is ProfileActivity) {
+                                activity.startActivity(
+                                    Intent(activity, ProfileActivity::class.java)
+                                )
+                            }
+                        }
                     }
                 }
         }

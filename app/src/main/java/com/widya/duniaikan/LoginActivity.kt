@@ -4,12 +4,13 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -18,192 +19,345 @@ class LoginActivity : ComponentActivity() {
 
     private lateinit var etEmail: EditText
     private lateinit var etPassword: EditText
-    private lateinit var cbRemember: CheckBox
     private lateinit var btnLogin: Button
+    private lateinit var cbRemember: CheckBox
     private lateinit var tvTogglePassword: TextView
+    private lateinit var tvLupaPassword: TextView
+    private lateinit var tvDaftar: TextView
+    private lateinit var tvBeranda: TextView
     private lateinit var btnAuthTheme: ImageView
-    private lateinit var authRoot: ScrollView
+    private lateinit var btnGoogle: LinearLayout
+    private lateinit var btnFacebook: TextView
 
-    private var passwordVisible = false
+    private var isPasswordVisible = false
+    private var isLoading = false
+
+    private val loginPreferences by lazy {
+        getSharedPreferences(
+            "login_preferences",
+            MODE_PRIVATE
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContentView(R.layout.activity_login)
 
         initViews()
         applyAuthTheme()
-        setupTheme()
-        setupPasswordToggle()
-        setupActions()
-        loadRegisteredEmail()
+        loadSavedEmail()
+        setupListeners()
     }
 
     private fun initViews() {
-        authRoot = findViewById(R.id.authRoot)
         etEmail = findViewById(R.id.etEmail)
         etPassword = findViewById(R.id.etPassword)
-        cbRemember = findViewById(R.id.cbRemember)
         btnLogin = findViewById(R.id.btnLogin)
-        tvTogglePassword = findViewById(R.id.tvTogglePassword)
-        btnAuthTheme = findViewById(R.id.btnAuthTheme)
+        cbRemember = findViewById(R.id.cbRemember)
+
+        tvTogglePassword =
+            findViewById(R.id.tvTogglePassword)
+
+        tvLupaPassword =
+            findViewById(R.id.tvLupaPassword)
+
+        tvDaftar = findViewById(R.id.tvDaftar)
+        tvBeranda = findViewById(R.id.tvBeranda)
+
+        btnAuthTheme =
+            findViewById(R.id.btnAuthTheme)
+
+        btnGoogle = findViewById(R.id.btnGoogle)
+        btnFacebook = findViewById(R.id.btnFacebook)
     }
 
     private fun applyAuthTheme() {
+        val root = findViewById<View>(
+            R.id.authRoot
+        )
+
+        val card = findViewById<ViewGroup>(
+            R.id.authCard
+        )
+
         AuthTheme.apply(
             activity = this,
-            root = authRoot,
+            root = root,
+            card = card,
             themeButton = btnAuthTheme
         )
     }
 
-    private fun setupTheme() {
-        btnAuthTheme.setOnClickListener {
-            AuthTheme.toggle(this)
-            applyAuthTheme()
+    private fun setupListeners() {
 
-            val message = if (AuthTheme.isLight(this)) {
-                "Mode terang dipilih"
-            } else {
-                "Mode gelap dipilih"
-            }
-
-            Toast.makeText(
-                this,
-                message,
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-    }
-
-    private fun setupPasswordToggle() {
-        tvTogglePassword.setOnClickListener {
-            passwordVisible = !passwordVisible
-
-            if (passwordVisible) {
-                etPassword.transformationMethod =
-                    HideReturnsTransformationMethod.getInstance()
-
-                tvTogglePassword.text = "◎"
-            } else {
-                etPassword.transformationMethod =
-                    PasswordTransformationMethod.getInstance()
-
-                tvTogglePassword.text = "◉"
-            }
-
-            etPassword.setSelection(etPassword.text.length)
-        }
-    }
-
-    private fun setupActions() {
-
-        // LOGIN
         btnLogin.setOnClickListener {
-            login()
+            performLogin()
         }
 
-        // DAFTAR -> REGISTER
-        findViewById<TextView>(R.id.tvDaftar)?.setOnClickListener {
+        tvTogglePassword.setOnClickListener {
+            togglePassword()
+        }
+
+        tvDaftar.setOnClickListener {
             startActivity(
-                Intent(this, RegisterActivity::class.java)
+                Intent(
+                    this,
+                    RegisterActivity::class.java
+                )
             )
         }
 
-        // BERANDA -> MAIN ACTIVITY
-        findViewById<TextView>(R.id.tvBeranda)?.setOnClickListener {
-            startActivity(
-                Intent(this, MainActivity::class.java)
-            )
+        // Beranda menuju MainActivity.
+        tvBeranda.setOnClickListener {
+            val intent = Intent(
+                this,
+                MainActivity::class.java
+            ).apply {
+                flags =
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+
+            startActivity(intent)
             finish()
         }
 
-        // LUPA PASSWORD
-        findViewById<TextView>(R.id.tvLupaPassword)?.setOnClickListener {
+        tvLupaPassword.setOnClickListener {
             Toast.makeText(
                 this,
-                "Fitur lupa kata sandi belum tersedia.",
+                "Fitur lupa password belum tersedia.",
                 Toast.LENGTH_SHORT
             ).show()
         }
 
-        // GOOGLE
-        // Menggunakan View, bukan TextView,
-        // karena tombol Google berupa LinearLayout.
-        findViewById<LinearLayout>(R.id.btnGoogle)?.setOnClickListener {
+        btnGoogle.setOnClickListener {
             Toast.makeText(
                 this,
-                "Login Google belum dihubungkan.",
+                "Login Google belum terintegrasi.",
                 Toast.LENGTH_SHORT
             ).show()
         }
 
-        // FACEBOOK
-        // Menggunakan View agar aman jika XML memakai LinearLayout.
-        findViewById<android.view.View>(R.id.btnFacebook)?.setOnClickListener {
+        btnFacebook.setOnClickListener {
             Toast.makeText(
                 this,
-                "Login Facebook belum dihubungkan.",
+                "Login Facebook belum terintegrasi.",
                 Toast.LENGTH_SHORT
             ).show()
+        }
+
+        // Tombol gelap dan terang.
+        btnAuthTheme.setOnClickListener {
+            AuthTheme.toggle(this)
         }
     }
 
-    private fun loadRegisteredEmail() {
-        val registeredEmail =
-            intent.getStringExtra("registered_email")
+    private fun loadSavedEmail() {
+        val savedEmail = loginPreferences.getString(
+            "remembered_email",
+            ""
+        ).orEmpty()
 
-        if (!registeredEmail.isNullOrBlank()) {
-            etEmail.setText(registeredEmail)
-            etPassword.requestFocus()
+        if (savedEmail.isNotBlank()) {
+            etEmail.setText(savedEmail)
+            cbRemember.isChecked = true
         }
     }
 
-    private fun login() {
+    private fun togglePassword() {
+        isPasswordVisible = !isPasswordVisible
+
+        if (isPasswordVisible) {
+            etPassword.transformationMethod =
+                HideReturnsTransformationMethod.getInstance()
+
+            tvTogglePassword.text = "Sembunyikan"
+        } else {
+            etPassword.transformationMethod =
+                PasswordTransformationMethod.getInstance()
+
+            tvTogglePassword.text = "Tampilkan"
+        }
+
+        etPassword.setSelection(
+            etPassword.text.length
+        )
+    }
+
+    private fun performLogin() {
+
+        if (isLoading) return
+
         val email = etEmail.text.toString().trim()
         val password = etPassword.text.toString()
 
-        if (email.isEmpty()) {
-            etEmail.error = "Email wajib diisi"
+        if (email.isBlank()) {
+            etEmail.error = "Email harus diisi"
             etEmail.requestFocus()
             return
         }
 
-        if (!android.util.Patterns.EMAIL_ADDRESS
-                .matcher(email).matches()
+        if (password.isBlank()) {
+            etPassword.error = "Password harus diisi"
+            etPassword.requestFocus()
+            return
+        }
+
+        if (
+            !android.util.Patterns.EMAIL_ADDRESS
+                .matcher(email)
+                .matches()
         ) {
             etEmail.error = "Format email tidak valid"
             etEmail.requestFocus()
             return
         }
 
-        if (password.isEmpty()) {
-            etPassword.error = "Kata sandi wajib diisi"
-            etPassword.requestFocus()
+        isLoading = true
+        btnLogin.isEnabled = false
+        btnLogin.alpha = 0.6f
+        btnLogin.text = "Memproses..."
+
+        ApiClient.login(
+            email,
+            password,
+            object : ApiClient.ApiCallback {
+
+                override fun onResult(
+                    result: ApiClient.ApiResult
+                ) {
+                    runOnUiThread {
+
+                        isLoading = false
+
+                        btnLogin.isEnabled = true
+                        btnLogin.alpha = 1f
+                        btnLogin.text = "Masuk"
+
+                        if (!result.success) {
+                            Toast.makeText(
+                                this@LoginActivity,
+                                result.message,
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            return@runOnUiThread
+                        }
+
+                        val responseData = result.data
+
+                        val token = responseData
+                            ?.optString("token")
+                            .orEmpty()
+
+                        val user = responseData
+                            ?.optJSONObject("user")
+
+                        if (token.isBlank() || user == null) {
+                            Toast.makeText(
+                                this@LoginActivity,
+                                "Data login dari server tidak lengkap.",
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            return@runOnUiThread
+                        }
+
+                        val name = user.optString(
+                            "name",
+                            ""
+                        )
+
+                        val userEmail = user.optString(
+                            "email",
+                            email
+                        )
+
+                        val role = user.optString(
+                            "role",
+                            "buyer"
+                        )
+
+                        val sellerStatus = user.optString(
+                            "seller_status",
+                            "none"
+                        )
+
+                        // Simpan sesi pengguna.
+                        UserSession.saveSession(
+                            context = this@LoginActivity,
+                            token = token,
+                            email = userEmail,
+                            name = name,
+                            role = role,
+                            sellerStatus = sellerStatus
+                        )
+
+                        // Remember Me.
+                        if (cbRemember.isChecked) {
+                            loginPreferences.edit()
+                                .putString(
+                                    "remembered_email",
+                                    userEmail
+                                )
+                                .apply()
+                        } else {
+                            loginPreferences.edit()
+                                .remove("remembered_email")
+                                .apply()
+                        }
+
+                        Toast.makeText(
+                            this@LoginActivity,
+                            "Login berhasil. Selamat datang, $name!",
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        navigateAfterLogin(role)
+                    }
+                }
+            }
+        )
+    }
+
+    private fun navigateAfterLogin(role: String) {
+
+        val checkoutAfterLogin =
+            intent.getBooleanExtra(
+                "checkout_after_login",
+                false
+            )
+
+        if (checkoutAfterLogin) {
+
+            val cartIntent = Intent(
+                this,
+                CartActivity::class.java
+            ).apply {
+                putExtra(
+                    "continue_checkout",
+                    true
+                )
+            }
+
+            startActivity(cartIntent)
+            finish()
             return
         }
 
-        UserSession.saveEmail(this, email)
-
-        Toast.makeText(
-            this,
-            "Berhasil masuk",
-            Toast.LENGTH_SHORT
-        ).show()
-
         val destination = if (
-            intent.getBooleanExtra("checkout_after_login", false)
+            role.equals("seller", ignoreCase = true)
         ) {
-            CartActivity::class.java
+            SellerDashboardActivity::class.java
         } else {
             MainActivity::class.java
         }
 
-        val nextIntent = Intent(this, destination).apply {
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_NEW_TASK
-        }
+        startActivity(
+            Intent(this, destination)
+        )
 
-        startActivity(nextIntent)
         finish()
     }
 }

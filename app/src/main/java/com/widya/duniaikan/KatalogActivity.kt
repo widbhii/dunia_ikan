@@ -32,6 +32,28 @@ import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
+// =============================================================
+// CEK LOGIN - DIGUNAKAN OLEH KATALOG DAN ADAPTER
+// =============================================================
+
+private fun checkLogin(context: Context): Boolean {
+    if (UserSession.isLoggedIn(context)) {
+        return true
+    }
+
+    Toast.makeText(
+        context,
+        "Silakan login terlebih dahulu.",
+        Toast.LENGTH_LONG
+    ).show()
+
+    context.startActivity(
+        Intent(context, LoginActivity::class.java)
+    )
+
+    return false
+}
+
 class KatalogActivity : ComponentActivity() {
 
     companion object {
@@ -98,6 +120,10 @@ class KatalogActivity : ComponentActivity() {
         "Harga Tertinggi" to "price_desc"
     )
 
+    // =========================================================
+    // MODEL PRODUK
+    // =========================================================
+
     data class Product(
         val id: Int,
         val name: String,
@@ -109,7 +135,8 @@ class KatalogActivity : ComponentActivity() {
         val water: String,
         val sex: String,
         val views: Int,
-        val isLocalCatalog: Boolean = false
+        val isLocalCatalog: Boolean = false,
+        val description: String = ""
     )
 
     private data class FilterSnapshot(
@@ -137,7 +164,6 @@ class KatalogActivity : ComponentActivity() {
 
         categoryOptions.add("Semua Kategori" to "")
 
-        // Memulihkan filter dari Intent jika berpindah katalog.
         water = intent.getStringExtra(EXTRA_WATER_TYPE) ?: ""
         category = intent.getStringExtra(EXTRA_CATEGORY) ?: ""
         sex = intent.getStringExtra(EXTRA_SEX) ?: ""
@@ -147,6 +173,7 @@ class KatalogActivity : ComponentActivity() {
         maxPrice = intent.getStringExtra(EXTRA_MAX_PRICE) ?: ""
 
         val initialQuery = intent.getStringExtra(EXTRA_QUERY)
+
         if (!initialQuery.isNullOrBlank()) {
             search.setText(initialQuery)
         }
@@ -163,7 +190,6 @@ class KatalogActivity : ComponentActivity() {
 
         setupListeners()
         applyTheme()
-
         GlobalNavbar.setup(this, "catalog")
 
         updatePageTitles()
@@ -176,7 +202,6 @@ class KatalogActivity : ComponentActivity() {
 
     private fun setupListeners() {
 
-        // SEARCH OTOMATIS SAAT MENGETIK
         search.addTextChangedListener(object : TextWatcher {
 
             override fun beforeTextChanged(
@@ -208,20 +233,17 @@ class KatalogActivity : ComponentActivity() {
             override fun afterTextChanged(s: Editable?) = Unit
         })
 
-        // TOMBOL CARI
-        findViewById<TextView>(
-            R.id.btnCariProduk
-        ).setOnClickListener {
-            searchRunnable?.let {
-                handler.removeCallbacks(it)
+        findViewById<TextView>(R.id.btnCariProduk)
+            .setOnClickListener {
+                searchRunnable?.let {
+                    handler.removeCallbacks(it)
+                }
+
+                hideKeyboard()
+                page = 1
+                loadProducts()
             }
 
-            hideKeyboard()
-            page = 1
-            loadProducts()
-        }
-
-        // SEARCH DARI KEYBOARD
         search.setOnEditorActionListener { _, actionId, _ ->
 
             if (
@@ -241,48 +263,38 @@ class KatalogActivity : ComponentActivity() {
             }
         }
 
-        // FILTER
-        findViewById<TextView>(
-            R.id.btnFilterKategori
-        ).setOnClickListener {
-            showFilterDialog()
-        }
-
-        // AIR TAWAR
-        findViewById<View>(
-            R.id.btnAirTawar
-        ).setOnClickListener {
-            openWaterCatalog("freshwater")
-        }
-
-        // AIR LAUT
-        findViewById<View>(
-            R.id.btnAirLaut
-        ).setOnClickListener {
-            openWaterCatalog("saltwater")
-        }
-
-        // HALAMAN SEBELUMNYA
-        findViewById<View>(
-            R.id.btnPrevPage
-        ).setOnClickListener {
-            if (page > 1) {
-                page--
-                loadProducts()
-                scrollToProducts()
+        findViewById<TextView>(R.id.btnFilterKategori)
+            .setOnClickListener {
+                showFilterDialog()
             }
-        }
 
-        // HALAMAN BERIKUTNYA
-        findViewById<View>(
-            R.id.btnNextPage
-        ).setOnClickListener {
-            if (page < lastPage) {
-                page++
-                loadProducts()
-                scrollToProducts()
+        findViewById<View>(R.id.btnAirTawar)
+            .setOnClickListener {
+                openWaterCatalog("freshwater")
             }
-        }
+
+        findViewById<View>(R.id.btnAirLaut)
+            .setOnClickListener {
+                openWaterCatalog("saltwater")
+            }
+
+        findViewById<View>(R.id.btnPrevPage)
+            .setOnClickListener {
+                if (page > 1) {
+                    page--
+                    loadProducts()
+                    scrollToProducts()
+                }
+            }
+
+        findViewById<View>(R.id.btnNextPage)
+            .setOnClickListener {
+                if (page < lastPage) {
+                    page++
+                    loadProducts()
+                    scrollToProducts()
+                }
+            }
     }
 
     // =========================================================
@@ -291,12 +303,8 @@ class KatalogActivity : ComponentActivity() {
 
     private fun openWaterCatalog(type: String) {
 
-        val intent = Intent(
-            this,
-            KatalogActivity::class.java
-        )
+        val intent = Intent(this, KatalogActivity::class.java)
 
-        // Pertahankan kata kunci dan filter lainnya.
         intent.putExtra(EXTRA_WATER_TYPE, type)
         intent.putExtra(EXTRA_CATEGORY, category)
         intent.putExtra(EXTRA_QUERY, search.text.toString())
@@ -311,28 +319,14 @@ class KatalogActivity : ComponentActivity() {
 
     private fun scrollToProducts() {
 
-        val scroll = findViewById<ScrollView>(
-            R.id.katalogScroll
-        )
-
-        val target = findViewById<View>(
-            R.id.tvProdukTersedia
-        )
+        val scroll = findViewById<ScrollView>(R.id.katalogScroll)
+        val target = findViewById<View>(R.id.tvProdukTersedia)
 
         scroll.post {
-
             val rect = Rect()
             target.getDrawingRect(rect)
-
-            scroll.offsetDescendantRectToMyCoords(
-                target,
-                rect
-            )
-
-            scroll.smoothScrollTo(
-                0,
-                rect.top
-            )
+            scroll.offsetDescendantRectToMyCoords(target, rect)
+            scroll.smoothScrollTo(0, rect.top)
         }
     }
 
@@ -340,259 +334,206 @@ class KatalogActivity : ComponentActivity() {
     // KATALOG LOKAL
     // =========================================================
 
-    private fun buildLocalFishCatalog(
+    private data class LocalSeed(
+        val id: Int,
+        val name: String,
+        val image: String,
+        val water: String = "",
+        val category: String
+    )
+
+    private fun localProductDescription(item: LocalSeed): String {
+
+        return when (item.category) {
+
+            "Cupang" ->
+                "${item.name} merupakan ikan hias air tawar yang dikenal " +
+                        "dengan warna dan bentuk siripnya yang menarik. " +
+                        "Ikan ini cocok dipelihara dalam akuarium dengan kualitas " +
+                        "air yang terjaga. Perhatikan kebersihan air, pemberian " +
+                        "pakan, dan kondisi lingkungan pemeliharaannya."
+
+            "Channa" ->
+                "${item.name} merupakan ikan predator air tawar yang " +
+                        "memiliki karakter dan penampilan khas. Ikan ini sebaiknya " +
+                        "dipelihara dalam akuarium yang sesuai dengan ukuran tubuhnya. " +
+                        "Perhatikan kualitas air, ruang gerak, dan pemberian pakan."
+
+            "Discus" ->
+                "${item.name} merupakan ikan hias air tawar yang memiliki " +
+                        "bentuk tubuh dan corak menarik. Pemeliharaannya membutuhkan " +
+                        "kualitas air yang stabil dan lingkungan akuarium yang bersih. " +
+                        "Pastikan kondisi air sesuai dengan kebutuhan ikan."
+
+            "Guppy" ->
+                "${item.name} merupakan ikan hias air tawar berukuran kecil " +
+                        "yang dikenal karena warna dan variasi ekornya. Ikan ini dapat " +
+                        "dipelihara dalam akuarium dengan kualitas air yang baik. " +
+                        "Berikan pakan sesuai kebutuhan dan jaga kebersihan akuarium."
+
+            "Mas Koki" ->
+                "${item.name} merupakan ikan hias air tawar dengan bentuk " +
+                        "tubuh yang khas. Ikan ini membutuhkan akuarium yang cukup " +
+                        "luas, filtrasi yang baik, serta kualitas air yang terjaga. " +
+                        "Pemberian pakan perlu disesuaikan dengan kebutuhan ikan."
+
+            "Neon Tetra" ->
+                "${item.name} merupakan ikan hias air tawar berukuran kecil " +
+                        "dengan warna tubuh yang menarik. Ikan ini umumnya dipelihara " +
+                        "secara berkelompok dalam akuarium. Pastikan kualitas air dan " +
+                        "kondisi lingkungan tetap stabil."
+
+            "Koi" ->
+                "${item.name} merupakan ikan hias air tawar yang terkenal " +
+                        "dengan corak warna tubuhnya. Ikan ini membutuhkan ruang " +
+                        "pemeliharaan yang memadai, filtrasi yang baik, dan kualitas " +
+                        "air yang terjaga."
+
+            "Ikan Laut", "Blue Tang", "Ikan Badut" ->
+                "${item.name} merupakan koleksi ikan hias air laut. " +
+                        "Pemeliharaannya membutuhkan akuarium air laut dengan " +
+                        "kondisi salinitas, suhu, dan kualitas air yang sesuai. " +
+                        "Pastikan lingkungan akuarium sudah dipersiapkan sebelum " +
+                        "memelihara ikan ini."
+
+            "Ikan Payau" ->
+                "${item.name} merupakan koleksi ikan yang hidup pada " +
+                        "lingkungan perairan payau. Pemeliharaan perlu memperhatikan " +
+                        "kondisi salinitas dan kualitas air agar sesuai dengan " +
+                        "kebutuhan ikan."
+
+            "Peralatan Aquarium" ->
+                "${item.name} merupakan perlengkapan untuk membantu " +
+                        "menunjang kebutuhan pemeliharaan akuarium. Perhatikan " +
+                        "ukuran, spesifikasi, dan kesesuaiannya dengan akuarium " +
+                        "yang digunakan."
+
+            "Pakan & Perawatan" ->
+                "${item.name} merupakan produk untuk menunjang kebutuhan " +
+                        "pakan dan perawatan ikan. Gunakan sesuai petunjuk pemakaian " +
+                        "serta sesuaikan dengan jenis ikan yang dipelihara."
+
+            "Tanaman Air" ->
+                "${item.name} merupakan tanaman yang dapat digunakan " +
+                        "sebagai penghias akuarium. Perhatikan pencahayaan, kondisi " +
+                        "air, dan kebutuhan perawatannya agar tanaman dapat tumbuh " +
+                        "dengan baik."
+
+            else ->
+                "${item.name} merupakan salah satu koleksi produk " +
+                        "DuniaIkan. Perhatikan kebutuhan perawatan, kondisi " +
+                        "lingkungan, dan kesesuaian produk sebelum digunakan."
+        }
+    }
+
+    private fun buildLocalCatalog(
         snapshot: FilterSnapshot
     ): List<Product> {
 
-        data class FishSeed(
-            val id: Int,
-            val name: String,
-            val image: String,
-            val water: String
-        )
+        val items = listOf(
 
-        val allFish = listOf(
+            // IKAN AIR TAWAR
+            LocalSeed(-1001, "Arwana Super Red", "prod_arwana_red", "freshwater", "Ikan Hias"),
+            LocalSeed(-1002, "Arwana", "prod_arwana", "freshwater", "Ikan Hias"),
+            LocalSeed(-1003, "Channa Auranti", "channa_auranti", "freshwater", "Channa"),
+            LocalSeed(-1004, "Channa Maru", "channa_maru", "freshwater", "Channa"),
+            LocalSeed(-1005, "Cupang Halfmoon", "cupang_halfmoon", "freshwater", "Cupang"),
+            LocalSeed(-1006, "Cupang Plakat", "cupang_plakat", "freshwater", "Cupang"),
+            LocalSeed(-1007, "Cupang Fancy", "prod_cupang_fancy", "freshwater", "Cupang"),
+            LocalSeed(-1008, "Cupang Hias", "prod_cupang", "freshwater", "Cupang"),
+            LocalSeed(-1009, "Discus Pigeon", "discus_pigeon", "freshwater", "Discus"),
+            LocalSeed(-1010, "Discus", "prod_discus", "freshwater", "Discus"),
+            LocalSeed(-1011, "Guppy Albino", "guppy_albino", "freshwater", "Guppy"),
+            LocalSeed(-1012, "Mas Koki Oranda", "mas_koki_oranda", "freshwater", "Mas Koki"),
+            LocalSeed(-1013, "Neon Tetra", "neon_tetra", "freshwater", "Neon Tetra"),
+            LocalSeed(-1014, "Botia Macan", "prod_botia_macan", "freshwater", "Ikan Hias"),
+            LocalSeed(-1015, "Zebra Pleco", "product_zebra_pleco", "freshwater", "Ikan Hias"),
+            LocalSeed(-1016, "Zebra Danio", "prod_zebra_danio", "freshwater", "Ikan Hias"),
+            LocalSeed(-1017, "Ikan Koi", "cat_koi", "freshwater", "Koi"),
 
-            FishSeed(
-                -1001,
-                "Arwana Super Red",
-                "prod_arwana_red",
-                "freshwater"
-            ),
+            // IKAN AIR LAUT
+            LocalSeed(-1018, "Firefish Goby", "prod_firefish_goby", "saltwater", "Ikan Laut"),
+            LocalSeed(-1019, "Mandarin Fish", "prod_mandarinfish", "saltwater", "Ikan Laut"),
+            LocalSeed(-1020, "Royal Gramma", "prod_royal_gramma", "saltwater", "Ikan Laut"),
+            LocalSeed(-1021, "Blue Tang", "cat_blue_tang", "saltwater", "Blue Tang"),
+            LocalSeed(-1022, "Ikan Badut / Clownfish", "cat_clownfish", "saltwater", "Ikan Badut"),
 
-            FishSeed(
-                -1002,
-                "Arwana",
-                "prod_arwana",
-                "freshwater"
-            ),
+            // IKAN AIR PAYAU
+            LocalSeed(-1023, "Ikan Kiper", "prod_ikan_kiper", "brackish", "Ikan Payau"),
+            LocalSeed(-1024, "Mono Sebae", "product_mono_sebae", "brackish", "Ikan Payau"),
 
-            FishSeed(
-                -1003,
-                "Channa Auranti",
-                "channa_auranti",
-                "freshwater"
-            ),
+            // PERALATAN AQUARIUM
+            LocalSeed(-1025, "Filter Aquarium", "cat_filter_aquarium", category = "Peralatan Aquarium"),
+            LocalSeed(-1026, "Tank Aquarium", "cat_tank_aquarium", category = "Peralatan Aquarium"),
 
-            FishSeed(
-                -1004,
-                "Channa Maru",
-                "channa_maru",
-                "freshwater"
-            ),
+            // PAKAN DAN PERAWATAN
+            LocalSeed(-1027, "Pakan dan Pelet Ikan", "cat_pakan_ikan", category = "Pakan & Perawatan"),
+            LocalSeed(-1028, "Perawatan Air Aquarium", "cat_perawatan_air", category = "Pakan & Perawatan"),
 
-            FishSeed(
-                -1005,
-                "Cupang Halfmoon",
-                "cupang_halfmoon",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1006,
-                "Cupang Plakat",
-                "cupang_plakat",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1007,
-                "Cupang Fancy",
-                "prod_cupang_fancy",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1008,
-                "Cupang Hias",
-                "prod_cupang",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1009,
-                "Discus Pigeon",
-                "discus_pigeon",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1010,
-                "Discus",
-                "prod_discus",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1011,
-                "Guppy Albino",
-                "guppy_albino",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1012,
-                "Mas Koki Oranda",
-                "mas_koki_oranda",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1013,
-                "Neon Tetra",
-                "neon_tetra",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1014,
-                "Botia Macan",
-                "prod_botia_macan",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1015,
-                "Firefish Goby",
-                "prod_firefish_goby",
-                "saltwater"
-            ),
-
-            FishSeed(
-                -1016,
-                "Ikan Kiper",
-                "prod_jkan_kiper",
-                "brackish"
-            ),
-
-            FishSeed(
-                -1017,
-                "Mandarin Fish",
-                "prod_mandarinfish",
-                "saltwater"
-            ),
-
-            FishSeed(
-                -1018,
-                "Royal Gramma",
-                "prod_royal_gramma",
-                "saltwater"
-            ),
-
-            FishSeed(
-                -1019,
-                "Zebra Danio",
-                "prod_zebra_danlo",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1020,
-                "Mono Sebae",
-                "product_mono_sebae",
-                "brackish"
-            ),
-
-            FishSeed(
-                -1021,
-                "Zebra Pleco",
-                "product_zebra_pleco",
-                "freshwater"
-            ),
-
-            FishSeed(
-                -1022,
-                "Blue Tang",
-                "cat_blue_tang",
-                "saltwater"
-            ),
-
-            FishSeed(
-                -1023,
-                "Ikan Badut / Clownfish",
-                "cat_clownfish",
-                "saltwater"
-            ),
-
-            FishSeed(
-                -1024,
-                "Ikan Koi",
-                "cat_koi",
-                "freshwater"
-            )
+            // TANAMAN AIR
+            LocalSeed(-1029, "Anubias", "cat_anubias", category = "Tanaman Air"),
+            LocalSeed(-1030, "Bucephalandra", "cat_bucephalandra", category = "Tanaman Air"),
+            LocalSeed(-1031, "Tanaman Hias Aquarium", "cat_tanaman_hias", category = "Tanaman Air")
         )
 
         val query = snapshot.query.trim()
 
         val selectedCategory = categoryOptions
-            .firstOrNull {
-                it.second == snapshot.category
-            }?.first
+            .firstOrNull { it.second == snapshot.category }
+            ?.first
             ?: snapshot.category.replace("-", " ")
 
-        return allFish.asSequence()
+        return items.asSequence()
 
-            .filter { fish ->
-
+            .filter { item ->
                 query.isBlank() ||
-                        fish.name.contains(
-                            query,
-                            ignoreCase = true
-                        )
+                        item.name.contains(query, ignoreCase = true) ||
+                        item.category.contains(query, ignoreCase = true)
             }
 
-            .filter { fish ->
-
+            .filter { item ->
                 snapshot.water.isBlank() ||
-                        fish.water == snapshot.water
+                        item.water == snapshot.water
             }
 
-            .filter { fish ->
-
+            .filter { item ->
                 selectedCategory.isBlank() ||
-                        selectedCategory.equals(
-                            "Ikan Hias",
-                            ignoreCase = true
-                        ) ||
-                        fish.name.contains(
-                            selectedCategory,
-                            ignoreCase = true
-                        )
+                        selectedCategory.equals("Ikan Hias", true) ||
+                        item.category.contains(selectedCategory, true) ||
+                        item.name.contains(selectedCategory, true)
             }
 
-            // Katalog lokal tidak mempunyai data harga,
-            // kota penjual, dan jenis kelamin.
             .filter {
-
                 snapshot.sex.isBlank() &&
                         snapshot.city.isBlank() &&
                         snapshot.minPrice.isBlank() &&
                         snapshot.maxPrice.isBlank()
             }
 
-            .map { fish ->
+            .map { item ->
+
+                val displayWater = when (item.water) {
+                    "freshwater" -> "Air Tawar"
+                    "saltwater" -> "Air Laut"
+                    "brackish" -> "Air Payau"
+                    else -> "Kategori koleksi"
+                }
 
                 Product(
-                    id = fish.id,
-                    name = fish.name,
+                    id = item.id,
+                    name = item.name,
                     price = 0L,
                     stock = 0,
-                    imageUrl = "local:${fish.image}",
-                    category = "Ikan Hias",
-                    city = "Katalog jenis ikan",
-
-                    water = when (fish.water) {
-                        "saltwater" -> "Air Laut"
-                        "brackish" -> "Air Payau"
-                        else -> "Air Tawar"
-                    },
-
+                    imageUrl = "local:${item.image}",
+                    category = item.category,
+                    city = "Katalog koleksi aplikasi",
+                    water = displayWater,
                     sex = "",
                     views = 0,
-                    isLocalCatalog = true
+                    isLocalCatalog = true,
+                    description = localProductDescription(item)
                 )
             }
-
             .toList()
     }
 
@@ -616,42 +557,30 @@ class KatalogActivity : ComponentActivity() {
 
         val currentRequest = requestId.incrementAndGet()
 
-        findViewById<TextView>(
-            R.id.tvProdukKosong
-        ).visibility = View.GONE
-
-        count.text = "Memuat katalog ikan..."
+        findViewById<TextView>(R.id.tvProdukKosong).visibility = View.GONE
+        count.text = "Memuat katalog produk..."
 
         executor.execute {
 
             try {
-
                 val apiProducts = mutableListOf<Product>()
 
                 var totalPages = 1
-
-                var categories =
-                    emptyList<Pair<String, String>>()
-
+                var categories = emptyList<Pair<String, String>>()
                 var cities = emptyList<String>()
-
                 var apiPage = 1
 
                 do {
-
                     val endpoint =
                         "$BASE_URL/api/v1/products?page=$apiPage&per_page=12"
 
                     val connection =
-                        URL(endpoint).openConnection()
-                                as HttpURLConnection
+                        URL(endpoint).openConnection() as HttpURLConnection
 
                     val response = try {
-
                         connection.requestMethod = "GET"
                         connection.connectTimeout = 20000
                         connection.readTimeout = 20000
-
                         connection.setRequestProperty(
                             "Accept",
                             "application/json"
@@ -665,21 +594,16 @@ class KatalogActivity : ComponentActivity() {
                             )
                         }
 
-                        connection.inputStream
-                            .bufferedReader()
-                            .use {
-                                it.readText()
-                            }
+                        connection.inputStream.bufferedReader().use {
+                            it.readText()
+                        }
 
                     } finally {
                         connection.disconnect()
                     }
 
                     val json = JSONObject(response)
-
-                    val data = json.optJSONArray("data")
-                        ?: JSONArray()
-
+                    val data = json.optJSONArray("data") ?: JSONArray()
                     val meta = json.optJSONObject("meta")
 
                     if (apiPage == 1) {
@@ -701,8 +625,7 @@ class KatalogActivity : ComponentActivity() {
 
                     for (i in 0 until data.length()) {
 
-                        val item = data.optJSONObject(i)
-                            ?: continue
+                        val item = data.optJSONObject(i) ?: continue
 
                         val categoryObject =
                             item.optJSONObject("category")
@@ -714,10 +637,7 @@ class KatalogActivity : ComponentActivity() {
                             item.optJSONObject("fish_detail")
 
                         val waterValue = when (
-                            fishObject?.optString(
-                                "water_type",
-                                ""
-                            )
+                            fishObject?.optString("water_type", "")
                         ) {
                             "freshwater" -> "Air Tawar"
                             "saltwater" -> "Air Laut"
@@ -726,10 +646,7 @@ class KatalogActivity : ComponentActivity() {
                         }
 
                         val sexValue = when (
-                            fishObject?.optString(
-                                "sex",
-                                ""
-                            )
+                            fishObject?.optString("sex", "")
                         ) {
                             "male" -> "Jantan"
                             "female" -> "Betina"
@@ -737,41 +654,43 @@ class KatalogActivity : ComponentActivity() {
                             else -> ""
                         }
 
+                        // AMBIL DESKRIPSI DARI API
+                        val description = item.optString(
+                            "description",
+                            ""
+                        ).ifBlank {
+                            item.optString("deskripsi", "")
+                        }.ifBlank {
+                            fishObject?.optString("description", "")
+                                .orEmpty()
+                        }
+
                         apiProducts.add(
                             Product(
-
                                 id = item.optInt("id"),
-
-                                name = item.optString(
-                                    "name",
-                                    "Produk"
-                                ),
-
+                                name = item.optString("name", "Produk"),
                                 price = item.optDouble(
                                     "price",
                                     0.0
                                 ).toLong(),
-
                                 stock = item.optInt("stock"),
-
                                 imageUrl = item.optString(
                                     "image_url",
                                     ""
                                 ),
-
-                                category = categoryObject
-                                    ?.optString("name", "Produk")
-                                    ?: "Produk",
-
+                                category = categoryObject?.optString(
+                                    "name",
+                                    "Produk"
+                                ) ?: "Produk",
                                 city = storeObject?.optString(
                                     "city",
                                     "Lokasi tidak tersedia"
                                 ) ?: "Lokasi tidak tersedia",
-
                                 water = waterValue,
                                 sex = sexValue,
-
-                                views = item.optInt("views")
+                                views = item.optInt("views"),
+                                isLocalCatalog = false,
+                                description = description
                             )
                         )
                     }
@@ -780,128 +699,99 @@ class KatalogActivity : ComponentActivity() {
 
                 } while (apiPage <= totalPages)
 
-                // KATALOG LOKAL
-                val localProducts =
-                    buildLocalFishCatalog(snapshot)
+                // GABUNGKAN DENGAN KATALOG LOKAL
+                val localProducts = buildLocalCatalog(snapshot)
 
-                // Hindari produk lokal dengan nama yang sama
-                // dengan produk dari API.
                 val apiNames = apiProducts.map {
                     it.name.trim().lowercase(Locale.ROOT)
                 }.toSet()
 
-                val uniqueLocalProducts =
-                    localProducts.filter {
-                        it.name.trim()
-                            .lowercase(Locale.ROOT) !in apiNames
-                    }
+                val uniqueLocalProducts = localProducts.filter {
+                    it.name.trim().lowercase(Locale.ROOT) !in apiNames
+                }
 
                 val combinedProducts =
-                    (apiProducts + uniqueLocalProducts)
-                        .filter { product ->
+                    (apiProducts + uniqueLocalProducts).filter { product ->
 
-                            // SEARCH
-                            val queryMatch =
-                                snapshot.query.isBlank() ||
-                                        product.name.contains(
-                                            snapshot.query,
-                                            ignoreCase = true
-                                        ) ||
-                                        product.category.contains(
-                                            snapshot.query,
-                                            ignoreCase = true
-                                        ) ||
-                                        product.city.contains(
-                                            snapshot.query,
-                                            ignoreCase = true
-                                        )
-
-                            // FILTER TIPE AIR
-                            val selectedWater = when (
-                                snapshot.water
-                            ) {
-                                "freshwater" -> "Air Tawar"
-                                "saltwater" -> "Air Laut"
-                                "brackish" -> "Air Payau"
-                                else -> ""
-                            }
-
-                            val waterMatch =
-                                selectedWater.isBlank() ||
-                                        product.water == selectedWater
-
-                            // FILTER KATEGORI
-                            val selectedCategory =
-                                categoryOptions.firstOrNull {
-                                    it.second == snapshot.category
-                                }?.first
-                                    ?: snapshot.category.replace(
-                                        "-",
-                                        " "
+                        val queryMatch =
+                            snapshot.query.isBlank() ||
+                                    product.name.contains(
+                                        snapshot.query,
+                                        ignoreCase = true
+                                    ) ||
+                                    product.category.contains(
+                                        snapshot.query,
+                                        ignoreCase = true
+                                    ) ||
+                                    product.city.contains(
+                                        snapshot.query,
+                                        ignoreCase = true
                                     )
 
-                            val categoryMatch =
-                                snapshot.category.isBlank() ||
-                                        selectedCategory.equals(
-                                            "Ikan Hias",
-                                            ignoreCase = true
-                                        ) ||
-                                        product.category.contains(
-                                            selectedCategory,
-                                            ignoreCase = true
-                                        ) ||
-                                        product.name.contains(
-                                            selectedCategory,
-                                            ignoreCase = true
-                                        )
-
-                            // FILTER JENIS KELAMIN
-                            val selectedSex = when (
-                                snapshot.sex
-                            ) {
-                                "male" -> "Jantan"
-                                "female" -> "Betina"
-                                "pair" -> "Sepasang"
-                                else -> ""
-                            }
-
-                            val sexMatch =
-                                selectedSex.isBlank() ||
-                                        product.sex == selectedSex
-
-                            // FILTER KOTA
-                            val cityMatch =
-                                snapshot.city.isBlank() ||
-                                        product.city.contains(
-                                            snapshot.city,
-                                            ignoreCase = true
-                                        )
-
-                            // FILTER HARGA
-                            val min =
-                                snapshot.minPrice.toLongOrNull()
-
-                            val max =
-                                snapshot.maxPrice.toLongOrNull()
-
-                            val minMatch =
-                                min == null ||
-                                        product.price >= min
-
-                            val maxMatch =
-                                max == null ||
-                                        product.price <= max
-
-                            queryMatch &&
-                                    waterMatch &&
-                                    categoryMatch &&
-                                    sexMatch &&
-                                    cityMatch &&
-                                    minMatch &&
-                                    maxMatch
+                        val selectedWater = when (snapshot.water) {
+                            "freshwater" -> "Air Tawar"
+                            "saltwater" -> "Air Laut"
+                            "brackish" -> "Air Payau"
+                            else -> ""
                         }
 
-                // SORTING
+                        val waterMatch =
+                            selectedWater.isBlank() ||
+                                    product.water == selectedWater
+
+                        val selectedCategory =
+                            categoryOptions.firstOrNull {
+                                it.second == snapshot.category
+                            }?.first ?: snapshot.category.replace("-", " ")
+
+                        val categoryMatch =
+                            snapshot.category.isBlank() ||
+                                    selectedCategory.equals("Ikan Hias", true) ||
+                                    product.category.contains(
+                                        selectedCategory,
+                                        ignoreCase = true
+                                    ) ||
+                                    product.name.contains(
+                                        selectedCategory,
+                                        ignoreCase = true
+                                    )
+
+                        val selectedSex = when (snapshot.sex) {
+                            "male" -> "Jantan"
+                            "female" -> "Betina"
+                            "pair" -> "Sepasang"
+                            else -> ""
+                        }
+
+                        val sexMatch =
+                            selectedSex.isBlank() ||
+                                    product.sex == selectedSex
+
+                        val cityMatch =
+                            snapshot.city.isBlank() ||
+                                    product.city.contains(
+                                        snapshot.city,
+                                        ignoreCase = true
+                                    )
+
+                        val min = snapshot.minPrice.toLongOrNull()
+                        val max = snapshot.maxPrice.toLongOrNull()
+
+                        val minMatch =
+                            min == null || product.price >= min
+
+                        val maxMatch =
+                            max == null || product.price <= max
+
+                        queryMatch &&
+                                waterMatch &&
+                                categoryMatch &&
+                                sexMatch &&
+                                cityMatch &&
+                                minMatch &&
+                                maxMatch
+                    }
+
                 val sortedProducts = when (snapshot.sort) {
 
                     "popular" ->
@@ -925,22 +815,18 @@ class KatalogActivity : ComponentActivity() {
                         }
                 }
 
-                // PAGINATION
                 val pageSize = 12
 
-                val calculatedLastPage =
-                    (
-                            (sortedProducts.size + pageSize - 1) /
-                                    pageSize
-                            ).coerceAtLeast(1)
+                val calculatedLastPage = (
+                        (sortedProducts.size + pageSize - 1) / pageSize
+                        ).coerceAtLeast(1)
 
                 val safePage = snapshot.page.coerceIn(
                     1,
                     calculatedLastPage
                 )
 
-                val startIndex =
-                    (safePage - 1) * pageSize
+                val startIndex = (safePage - 1) * pageSize
 
                 val visibleProducts = sortedProducts
                     .drop(startIndex)
@@ -960,27 +846,18 @@ class KatalogActivity : ComponentActivity() {
                     lastPage = calculatedLastPage
                     totalProducts = sortedProducts.size
 
-                    // PERBARUI KATEGORI DARI API
                     if (categories.isNotEmpty()) {
-
                         categoryOptions.clear()
-
-                        categoryOptions.add(
-                            "Semua Kategori" to ""
-                        )
-
+                        categoryOptions.add("Semua Kategori" to "")
                         categoryOptions.addAll(categories)
                     }
 
-                    // PERBARUI KOTA DARI API
                     if (cities.isNotEmpty()) {
-
                         cityOptions.clear()
                         cityOptions.addAll(cities)
                     }
 
                     updatePageTitles()
-
                     adapter.update(visibleProducts)
 
                     count.text =
@@ -989,10 +866,7 @@ class KatalogActivity : ComponentActivity() {
 
                     updatePagination()
 
-                    findViewById<TextView>(
-                        R.id.tvProdukKosong
-                    ).apply {
-
+                    findViewById<TextView>(R.id.tvProdukKosong).apply {
                         text =
                             "Produk tidak ditemukan. Coba ubah kata kunci atau filter."
 
@@ -1017,17 +891,12 @@ class KatalogActivity : ComponentActivity() {
                         return@runOnUiThread
                     }
 
-                    // FALLBACK KATALOG LOKAL
-                    val localProducts =
-                        buildLocalFishCatalog(snapshot)
-
+                    val localProducts = buildLocalCatalog(snapshot)
                     val pageSize = 12
 
-                    val calculatedLastPage =
-                        (
-                                (localProducts.size + pageSize - 1) /
-                                        pageSize
-                                ).coerceAtLeast(1)
+                    val calculatedLastPage = (
+                            (localProducts.size + pageSize - 1) / pageSize
+                            ).coerceAtLeast(1)
 
                     val safePage = snapshot.page.coerceIn(
                         1,
@@ -1046,14 +915,11 @@ class KatalogActivity : ComponentActivity() {
 
                     count.text =
                         "Menampilkan ${visibleProducts.size} dari " +
-                                "${localProducts.size} jenis ikan lokal"
+                                "${localProducts.size} koleksi lokal"
 
-                    findViewById<TextView>(
-                        R.id.tvProdukKosong
-                    ).apply {
-
+                    findViewById<TextView>(R.id.tvProdukKosong).apply {
                         text =
-                            "Tidak ada ikan yang cocok dengan pencarian atau filter."
+                            "Tidak ada produk yang cocok dengan pencarian atau filter."
 
                         visibility =
                             if (visibleProducts.isEmpty()) {
@@ -1089,8 +955,7 @@ class KatalogActivity : ComponentActivity() {
 
         for (i in 0 until array.length()) {
 
-            val item = array.optJSONObject(i)
-                ?: continue
+            val item = array.optJSONObject(i) ?: continue
 
             val name = item.optString("name", "")
             val slug = item.optString("slug", "")
@@ -1103,16 +968,13 @@ class KatalogActivity : ComponentActivity() {
         return result
     }
 
-    private fun parseCities(
-        array: JSONArray?
-    ): List<String> {
+    private fun parseCities(array: JSONArray?): List<String> {
 
         if (array == null) return emptyList()
 
         val result = mutableListOf<String>()
 
         for (i in 0 until array.length()) {
-
             val item = array.optString(i)
 
             if (item.isNotBlank()) {
@@ -1129,26 +991,17 @@ class KatalogActivity : ComponentActivity() {
 
     private fun updatePagination() {
 
-        findViewById<TextView>(
-            R.id.tvPageNumber
-        ).text = "$page / $lastPage"
+        findViewById<TextView>(R.id.tvPageNumber).text =
+            "$page / $lastPage"
 
-        val previous = findViewById<View>(
-            R.id.btnPrevPage
-        )
-
-        val next = findViewById<View>(
-            R.id.btnNextPage
-        )
+        val previous = findViewById<View>(R.id.btnPrevPage)
+        val next = findViewById<View>(R.id.btnNextPage)
 
         previous.isEnabled = page > 1
         next.isEnabled = page < lastPage
 
-        previous.alpha =
-            if (page > 1) 1f else 0.35f
-
-        next.alpha =
-            if (page < lastPage) 1f else 0.35f
+        previous.alpha = if (page > 1) 1f else 0.35f
+        next.alpha = if (page < lastPage) 1f else 0.35f
     }
 
     // =========================================================
@@ -1159,36 +1012,17 @@ class KatalogActivity : ComponentActivity() {
 
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-
-            setPadding(
-                dp(20),
-                dp(8),
-                dp(20),
-                dp(8)
-            )
+            setPadding(dp(20), dp(8), dp(20), dp(8))
         }
 
         fun addLabel(value: String) {
-
             panel.addView(
                 TextView(this).apply {
-
                     text = value
                     textSize = 12f
-
-                    setTypeface(
-                        null,
-                        Typeface.BOLD
-                    )
-
+                    setTypeface(null, Typeface.BOLD)
                     setTextColor(textPrimary())
-
-                    setPadding(
-                        0,
-                        dp(12),
-                        0,
-                        dp(5)
-                    )
+                    setPadding(0, dp(12), 0, dp(5))
                 }
             )
         }
@@ -1230,8 +1064,9 @@ class KatalogActivity : ComponentActivity() {
             return spinner
         }
 
-        val categoryLabels =
-            categoryOptions.map { it.first }
+        val categoryLabels = categoryOptions.map {
+            it.first
+        }
 
         val selectedCategoryName =
             categoryOptions.firstOrNull {
@@ -1272,11 +1107,7 @@ class KatalogActivity : ComponentActivity() {
         val citySpinner = addSpinner(
             "Kota Penjual",
             cityLabels,
-            if (city.isBlank()) {
-                "Semua Kota"
-            } else {
-                city
-            }
+            if (city.isBlank()) "Semua Kota" else city
         )
 
         val selectedSortName =
@@ -1308,22 +1139,14 @@ class KatalogActivity : ComponentActivity() {
 
         priceRow.addView(
             minInput,
-            LinearLayout.LayoutParams(
-                0,
-                dp(44),
-                1f
-            ).apply {
+            LinearLayout.LayoutParams(0, dp(44), 1f).apply {
                 marginEnd = dp(6)
             }
         )
 
         priceRow.addView(
             maxInput,
-            LinearLayout.LayoutParams(
-                0,
-                dp(44),
-                1f
-            ).apply {
+            LinearLayout.LayoutParams(0, dp(44), 1f).apply {
                 marginStart = dp(6)
             }
         )
@@ -1344,80 +1167,76 @@ class KatalogActivity : ComponentActivity() {
 
         dialog.setOnShowListener {
 
-            dialog.getButton(
-                AlertDialog.BUTTON_POSITIVE
-            ).setOnClickListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener {
 
-                val selectedCategory =
-                    categorySpinner.selectedItem.toString()
+                    val selectedCategory =
+                        categorySpinner.selectedItem.toString()
 
-                category = categoryOptions.firstOrNull {
-                    it.first == selectedCategory
-                }?.second ?: ""
+                    category = categoryOptions.firstOrNull {
+                        it.first == selectedCategory
+                    }?.second ?: ""
 
-                val selectedWater =
-                    waterSpinner.selectedItem.toString()
+                    val selectedWater =
+                        waterSpinner.selectedItem.toString()
 
-                water = waterOptions.firstOrNull {
-                    it.first == selectedWater
-                }?.second ?: ""
+                    water = waterOptions.firstOrNull {
+                        it.first == selectedWater
+                    }?.second ?: ""
 
-                val selectedSex =
-                    sexSpinner.selectedItem.toString()
+                    val selectedSex =
+                        sexSpinner.selectedItem.toString()
 
-                sex = sexOptions.firstOrNull {
-                    it.first == selectedSex
-                }?.second ?: ""
+                    sex = sexOptions.firstOrNull {
+                        it.first == selectedSex
+                    }?.second ?: ""
 
-                val selectedCity =
-                    citySpinner.selectedItem.toString()
+                    val selectedCity =
+                        citySpinner.selectedItem.toString()
 
-                city = if (
-                    selectedCity == "Semua Kota"
-                ) {
-                    ""
-                } else {
-                    selectedCity
+                    city = if (selectedCity == "Semua Kota") {
+                        ""
+                    } else {
+                        selectedCity
+                    }
+
+                    val selectedSort =
+                        sortSpinner.selectedItem.toString()
+
+                    sort = sortOptions.firstOrNull {
+                        it.first == selectedSort
+                    }?.second ?: "newest"
+
+                    minPrice = minInput.text.toString().trim()
+                    maxPrice = maxInput.text.toString().trim()
+
+                    page = 1
+
+                    updatePageTitles()
+                    loadProducts()
+
+                    dialog.dismiss()
                 }
 
-                val selectedSort =
-                    sortSpinner.selectedItem.toString()
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+                .setOnClickListener {
 
-                sort = sortOptions.firstOrNull {
-                    it.first == selectedSort
-                }?.second ?: "newest"
+                    category = ""
+                    water = ""
+                    sex = ""
+                    city = ""
+                    sort = "newest"
+                    minPrice = ""
+                    maxPrice = ""
 
-                minPrice = minInput.text.toString().trim()
-                maxPrice = maxInput.text.toString().trim()
+                    search.setText("")
+                    page = 1
 
-                page = 1
+                    updatePageTitles()
+                    loadProducts()
 
-                updatePageTitles()
-                loadProducts()
-
-                dialog.dismiss()
-            }
-
-            dialog.getButton(
-                AlertDialog.BUTTON_NEUTRAL
-            ).setOnClickListener {
-
-                category = ""
-                water = ""
-                sex = ""
-                city = ""
-                sort = "newest"
-                minPrice = ""
-                maxPrice = ""
-
-                search.setText("")
-                page = 1
-
-                updatePageTitles()
-                loadProducts()
-
-                dialog.dismiss()
-            }
+                    dialog.dismiss()
+                }
         }
 
         dialog.show()
@@ -1429,16 +1248,10 @@ class KatalogActivity : ComponentActivity() {
     ): EditText {
 
         return EditText(this).apply {
-
             hint = hintValue
-
-            inputType =
-                android.text.InputType.TYPE_CLASS_NUMBER
-
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
             setText(currentValue)
-
             textSize = 13f
-
             setTextColor(textPrimary())
             setHintTextColor(textSecondary())
 
@@ -1448,12 +1261,7 @@ class KatalogActivity : ComponentActivity() {
                 borderColor()
             )
 
-            setPadding(
-                dp(10),
-                0,
-                dp(10),
-                0
-            )
+            setPadding(dp(10), 0, dp(10), 0)
         }
     }
 
@@ -1468,48 +1276,30 @@ class KatalogActivity : ComponentActivity() {
                 it.second == category
             }?.first
 
-        categoryName =
-            selectedCategoryName ?: "Semua Kategori"
+        categoryName = selectedCategoryName ?: "Semua Kategori"
+
+        val query = search.text.toString().trim()
 
         sectionTitle.text = when {
-
-            category.isNotBlank() ->
-                categoryName
-
-            water == "freshwater" ->
-                "Air Tawar"
-
-            water == "saltwater" ->
-                "Air Laut"
-
-            water == "brackish" ->
-                "Air Payau"
-
-            else ->
-                "Semua Produk"
+            category.isNotBlank() -> categoryName
+            query.isNotBlank() -> query
+            water == "freshwater" -> "Air Tawar"
+            water == "saltwater" -> "Air Laut"
+            water == "brackish" -> "Air Payau"
+            else -> "Semua Produk"
         }
 
         bannerTitle.text = when {
-
-            water == "freshwater" ->
-                "Ikan Air Tawar"
-
-            water == "saltwater" ->
-                "Ikan Air Laut"
-
-            water == "brackish" ->
-                "Ikan Air Payau"
-
-            category.isNotBlank() ->
-                categoryName
-
-            else ->
-                "Katalog"
+            query.isNotBlank() -> query
+            water == "freshwater" -> "Ikan Air Tawar"
+            water == "saltwater" -> "Ikan Air Laut"
+            water == "brackish" -> "Ikan Air Payau"
+            category.isNotBlank() -> categoryName
+            else -> "Katalog"
         }
 
-        findViewById<TextView>(
-            R.id.btnFilterKategori
-        ).text = "☷   Filter & Kategori Produk"
+        findViewById<TextView>(R.id.btnFilterKategori).text =
+            "☷   Filter & Kategori Produk"
     }
 
     // =========================================================
@@ -1524,60 +1314,47 @@ class KatalogActivity : ComponentActivity() {
 
         val pageBg = pageColor()
 
-        findViewById<View>(
-            R.id.katalogRoot
-        ).setBackgroundColor(pageBg)
+        findViewById<View>(R.id.katalogRoot)
+            .setBackgroundColor(pageBg)
 
-        findViewById<View>(
-            R.id.katalogContent
-        ).setBackgroundColor(pageBg)
+        findViewById<View>(R.id.katalogContent)
+            .setBackgroundColor(pageBg)
 
-        findViewById<View>(
-            R.id.globalTopNav
-        ).background = GradientDrawable().apply {
+        findViewById<View>(R.id.globalTopNav).background =
+            GradientDrawable().apply {
 
-            setColor(
-                if (isLight) {
-                    Color.argb(224, 255, 255, 255)
-                } else {
-                    Color.argb(166, 7, 19, 38)
-                }
-            )
+                setColor(
+                    if (isLight) {
+                        Color.argb(224, 255, 255, 255)
+                    } else {
+                        Color.argb(166, 7, 19, 38)
+                    }
+                )
 
-            setStroke(
-                dp(1),
-                if (isLight) {
-                    Color.argb(150, 255, 255, 255)
-                } else {
-                    Color.argb(75, 255, 255, 255)
-                }
-            )
-        }
+                setStroke(
+                    dp(1),
+                    if (isLight) {
+                        Color.argb(150, 255, 255, 255)
+                    } else {
+                        Color.argb(75, 255, 255, 255)
+                    }
+                )
+            }
 
-        (findViewById<View>(
-            R.id.navHome
-        ).parent as? View)?.setBackgroundColor(
-            surfaceColor()
-        )
+        (findViewById<View>(R.id.navHome).parent as? View)
+            ?.setBackgroundColor(surfaceColor())
 
-        findViewById<TextView>(
-            R.id.tvJumlahProduk
-        ).setTextColor(textSecondary())
+        findViewById<TextView>(R.id.tvJumlahProduk)
+            .setTextColor(textSecondary())
 
-        findViewById<TextView>(
-            R.id.tvProdukTersedia
-        ).setTextColor(textPrimary())
+        findViewById<TextView>(R.id.tvProdukTersedia)
+            .setTextColor(textPrimary())
 
-        findViewById<TextView>(
-            R.id.tvProdukKosong
-        ).setTextColor(textSecondary())
+        findViewById<TextView>(R.id.tvProdukKosong)
+            .setTextColor(textSecondary())
 
-        findViewById<TextView>(
-            R.id.btnFilterKategori
-        ).apply {
-
+        findViewById<TextView>(R.id.btnFilterKategori).apply {
             setTextColor(textPrimary())
-
             background = rounded(
                 surfaceColor(),
                 13,
@@ -1590,20 +1367,11 @@ class KatalogActivity : ComponentActivity() {
             setHintTextColor(textSecondary())
         }
 
-        findViewById<View>(
-            R.id.searchContainer
-        ).background = rounded(
-            surfaceColor(),
-            30,
-            borderColor()
-        )
+        findViewById<View>(R.id.searchContainer).background =
+            rounded(surfaceColor(), 30, borderColor())
 
-        findViewById<TextView>(
-            R.id.btnCariProduk
-        ).apply {
-
+        findViewById<TextView>(R.id.btnCariProduk).apply {
             setTextColor(Color.WHITE)
-
             background = rounded(
                 Color.rgb(20, 90, 140),
                 30,
@@ -1611,52 +1379,34 @@ class KatalogActivity : ComponentActivity() {
             )
         }
 
-        findViewById<Button>(
-            R.id.btnAirTawar
-        ).apply {
-
+        findViewById<Button>(R.id.btnAirTawar).apply {
             setTextColor(textPrimary())
-
             backgroundTintList =
                 ColorStateList.valueOf(surfaceColor())
         }
 
-        findViewById<Button>(
-            R.id.btnAirLaut
-        ).apply {
-
+        findViewById<Button>(R.id.btnAirLaut).apply {
             setTextColor(textPrimary())
-
             backgroundTintList =
                 ColorStateList.valueOf(surfaceColor())
         }
 
-        findViewById<TextView>(
-            R.id.tvThemeLabel
-        ).apply {
-
-            text = if (isLight) {
-                "Mode gelap"
-            } else {
-                "Mode terang"
-            }
-
+        findViewById<TextView>(R.id.tvThemeLabel).apply {
+            text = if (isLight) "Mode gelap" else "Mode terang"
             setTextColor(textSecondary())
         }
 
-        findViewById<TextView>(
-            R.id.tvBannerTitle
-        ).setTextColor(Color.WHITE)
+        findViewById<TextView>(R.id.tvBannerTitle)
+            .setTextColor(Color.WHITE)
 
-        findViewById<View>(
-            R.id.bannerOverlay
-        ).setBackgroundColor(
-            if (isLight) {
-                0x55051120
-            } else {
-                0x77051120.toInt()
-            }
-        )
+        findViewById<View>(R.id.bannerOverlay)
+            .setBackgroundColor(
+                if (isLight) {
+                    0x55051120
+                } else {
+                    0x77051120.toInt()
+                }
+            )
 
         GlobalNavbar.setup(this, "catalog")
 
@@ -1670,14 +1420,8 @@ class KatalogActivity : ComponentActivity() {
     // =========================================================
 
     private fun hideKeyboard() {
-
-        (getSystemService(
-            INPUT_METHOD_SERVICE
-        ) as InputMethodManager)
-            .hideSoftInputFromWindow(
-                search.windowToken,
-                0
-            )
+        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager)
+            .hideSoftInputFromWindow(search.windowToken, 0)
     }
 
     private fun pageColor(): Int =
@@ -1722,9 +1466,7 @@ class KatalogActivity : ComponentActivity() {
     ): GradientDrawable {
 
         return GradientDrawable().apply {
-
             setColor(color)
-
             cornerRadius = dp(radius).toFloat()
 
             if (stroke != Color.TRANSPARENT) {
@@ -1733,11 +1475,17 @@ class KatalogActivity : ComponentActivity() {
         }
     }
 
-    private fun dp(value: Int): Int {
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
-        return (
-                value * resources.displayMetrics.density
-                ).toInt()
+    override fun onResume() {
+        super.onResume()
+
+        isLight = GlobalNavbar.isLightTheme(this)
+
+        if (::adapter.isInitialized) {
+            applyTheme()
+        }
     }
 
     override fun onDestroy() {
@@ -1767,25 +1515,20 @@ private class KatalogAdapter(
 ) : RecyclerView.Adapter<KatalogAdapter.Holder>() {
 
     companion object {
-
         private val imageCache =
             object : android.util.LruCache<String, Bitmap>(24) {}
     }
 
     private val rupiah =
-        NumberFormat.getCurrencyInstance(
-            Locale("in", "ID")
-        ).apply {
+        NumberFormat.getCurrencyInstance(Locale("in", "ID")).apply {
             maximumFractionDigits = 0
         }
 
-    private val imageExecutor =
-        Executors.newFixedThreadPool(3)
+    private val imageExecutor = Executors.newFixedThreadPool(3)
 
     private var isLight = false
 
-    class Holder(v: View) :
-        RecyclerView.ViewHolder(v) {
+    class Holder(v: View) : RecyclerView.ViewHolder(v) {
 
         val image: ImageView =
             v.findViewById(R.id.ivProduct)
@@ -1820,19 +1563,17 @@ private class KatalogAdapter(
         viewType: Int
     ): Holder {
 
-        val view =
-            android.view.LayoutInflater.from(parent.context)
-                .inflate(
-                    R.layout.item_katalog_product,
-                    parent,
-                    false
-                )
+        val view = android.view.LayoutInflater.from(parent.context)
+            .inflate(
+                R.layout.item_katalog_product,
+                parent,
+                false
+            )
 
         return Holder(view)
     }
 
-    override fun getItemCount(): Int =
-        items.size
+    override fun getItemCount(): Int = items.size
 
     override fun onBindViewHolder(
         holder: Holder,
@@ -1859,10 +1600,9 @@ private class KatalogAdapter(
 
         holder.price.text =
             if (product.isLocalCatalog) {
-                "Katalog jenis ikan"
+                "Katalog koleksi"
             } else {
-                rupiah.format(product.price)
-                    .replace(",00", "")
+                rupiah.format(product.price).replace(",00", "")
             }
 
         holder.city.text =
@@ -1882,7 +1622,6 @@ private class KatalogAdapter(
         holder.name.setTextColor(primary)
         holder.city.setTextColor(secondary)
         holder.stock.setTextColor(secondary)
-
         holder.category.setTextColor(Color.WHITE)
 
         holder.price.setTextColor(
@@ -1893,68 +1632,125 @@ private class KatalogAdapter(
             }
         )
 
-        holder.itemView.background =
-            GradientDrawable().apply {
+        holder.itemView.background = GradientDrawable().apply {
 
-                setColor(
-                    if (isLight) {
-                        Color.WHITE
-                    } else {
-                        Color.rgb(15, 23, 42)
-                    }
-                )
+            setColor(
+                if (isLight) {
+                    Color.WHITE
+                } else {
+                    Color.rgb(15, 23, 42)
+                }
+            )
 
-                cornerRadius =
-                    15f * context.resources.displayMetrics.density
+            cornerRadius =
+                15f * context.resources.displayMetrics.density
 
-                setStroke(
-                    dp(context, 1),
-                    if (isLight) {
-                        Color.rgb(226, 232, 240)
-                    } else {
-                        Color.rgb(38, 48, 67)
-                    }
-                )
-            }
+            setStroke(
+                dp(context, 1),
+                if (isLight) {
+                    Color.rgb(226, 232, 240)
+                } else {
+                    Color.rgb(38, 48, 67)
+                }
+            )
+        }
 
-        // PRODUK LOKAL
+        // VISIBILITAS TOMBOL PRODUK LOKAL DAN API
         if (product.isLocalCatalog) {
 
             holder.favorite.visibility = View.GONE
             holder.cart.visibility = View.GONE
             holder.buy.visibility = View.GONE
 
-            holder.itemView.setOnClickListener {
-
-                AlertDialog.Builder(context)
-                    .setTitle(product.name)
-                    .setMessage(
-                        "${product.water}\n\n" +
-                                "Ini adalah entri katalog jenis ikan " +
-                                "dari koleksi gambar aplikasi. " +
-                                "Harga, stok, dan penjual tidak tersedia."
-                    )
-                    .setPositiveButton("Tutup", null)
-                    .show()
-            }
-
         } else {
 
             holder.favorite.visibility = View.VISIBLE
             holder.cart.visibility = View.VISIBLE
             holder.buy.visibility = View.VISIBLE
-
-            holder.itemView.setOnClickListener(null)
         }
 
-        // FAVORIT
-        holder.favorite.text =
-            if (
-                FavoritesStore.contains(
-                    context,
+        // =====================================================
+        // BUKA DETAIL PRODUK
+        // =====================================================
+
+        holder.itemView.setOnClickListener {
+
+            val detailIntent = Intent(
+                context,
+                DetailProdukActivity::class.java
+            ).apply {
+
+                putExtra(
+                    DetailProdukActivity.EXTRA_ID,
                     product.id
                 )
-            ) {
+
+                putExtra(
+                    DetailProdukActivity.EXTRA_NAME,
+                    product.name
+                )
+
+                putExtra(
+                    DetailProdukActivity.EXTRA_PRICE,
+                    product.price
+                )
+
+                putExtra(
+                    DetailProdukActivity.EXTRA_STOCK,
+                    product.stock
+                )
+
+                putExtra(
+                    DetailProdukActivity.EXTRA_IMAGE,
+                    product.imageUrl
+                )
+
+                putExtra(
+                    DetailProdukActivity.EXTRA_CATEGORY,
+                    product.category
+                )
+
+                putExtra(
+                    DetailProdukActivity.EXTRA_CITY,
+                    product.city
+                )
+
+                putExtra(
+                    DetailProdukActivity.EXTRA_WATER,
+                    product.water
+                )
+
+                putExtra(
+                    DetailProdukActivity.EXTRA_SEX,
+                    product.sex
+                )
+
+                // KIRIM DESKRIPSI PRODUK
+                putExtra(
+                    DetailProdukActivity.EXTRA_DESCRIPTION,
+                    product.description
+                )
+
+                // PENANDA PRODUK LOKAL
+                putExtra(
+                    DetailProdukActivity.EXTRA_IS_LOCAL,
+                    product.isLocalCatalog
+                )
+            }
+
+            context.startActivity(detailIntent)
+        }
+
+        // =====================================================
+        // FAVORIT
+        // =====================================================
+
+        // =====================================================
+// FAVORIT
+// =====================================================
+
+        holder.favorite.text =
+            if (FavoritesStore.contains(context, product.id)) {
                 "♥"
             } else {
                 "♡"
@@ -1963,6 +1759,11 @@ private class KatalogAdapter(
         holder.favorite.setOnClickListener {
 
             if (product.isLocalCatalog) {
+                return@setOnClickListener
+            }
+
+            // WAJIB LOGIN
+            if (!checkLogin(context)) {
                 return@setOnClickListener
             }
 
@@ -1994,10 +1795,22 @@ private class KatalogAdapter(
             ).show()
         }
 
+        // =====================================================
         // KERANJANG
+        // =====================================================
+
+        // =====================================================
+// KERANJANG
+// =====================================================
+
         holder.cart.setOnClickListener {
 
             if (product.isLocalCatalog) {
+                return@setOnClickListener
+            }
+
+            // WAJIB LOGIN
+            if (!checkLogin(context)) {
                 return@setOnClickListener
             }
 
@@ -2020,7 +1833,10 @@ private class KatalogAdapter(
             ).show()
         }
 
+        // =====================================================
         // BELI
+        // =====================================================
+
         holder.buy.setOnClickListener {
 
             if (product.isLocalCatalog) {
@@ -2035,44 +1851,43 @@ private class KatalogAdapter(
             )
         }
 
+        // TAMPILAN TOMBOL
         holder.cart.setTextColor(primary)
 
-        holder.cart.background =
-            GradientDrawable().apply {
+        holder.cart.background = GradientDrawable().apply {
 
-                setColor(
-                    if (isLight) {
-                        Color.WHITE
-                    } else {
-                        Color.rgb(16, 35, 68)
-                    }
-                )
+            setColor(
+                if (isLight) {
+                    Color.WHITE
+                } else {
+                    Color.rgb(16, 35, 68)
+                }
+            )
 
-                cornerRadius = 40f
+            cornerRadius = 40f
 
-                setStroke(
-                    dp(context, 1),
-                    if (isLight) {
-                        Color.rgb(203, 213, 225)
-                    } else {
-                        Color.rgb(55, 65, 81)
-                    }
-                )
-            }
+            setStroke(
+                dp(context, 1),
+                if (isLight) {
+                    Color.rgb(203, 213, 225)
+                } else {
+                    Color.rgb(55, 65, 81)
+                }
+            )
+        }
 
-        holder.buy.background =
-            GradientDrawable().apply {
+        holder.buy.background = GradientDrawable().apply {
 
-                setColor(
-                    if (isLight) {
-                        Color.rgb(20, 51, 93)
-                    } else {
-                        Color.rgb(96, 194, 230)
-                    }
-                )
+            setColor(
+                if (isLight) {
+                    Color.rgb(20, 51, 93)
+                } else {
+                    Color.rgb(96, 194, 230)
+                }
+            )
 
-                cornerRadius = 40f
-            }
+            cornerRadius = 40f
+        }
 
         holder.buy.setTextColor(
             if (isLight) {
@@ -2082,6 +1897,7 @@ private class KatalogAdapter(
             }
         )
 
+        // GAMBAR PRODUK
         loadImage(
             holder.image,
             product.imageUrl,
@@ -2100,31 +1916,29 @@ private class KatalogAdapter(
     ) {
 
         val imageTag = "$productId|$imageUrl"
-
         imageView.tag = imageTag
 
-        imageView.setImageResource(
-            R.drawable.katalog_hero
-        )
+        imageView.setImageResource(R.drawable.katalog_hero)
 
         if (imageUrl.isBlank()) return
 
-        // GAMBAR DARI DRAWABLE LOKAL
+        // GAMBAR LOKAL
         if (imageUrl.startsWith("local:")) {
 
-            val resourceName =
-                imageUrl.removePrefix("local:")
+            val resourceName = imageUrl.removePrefix("local:")
 
             val aliases = when (resourceName) {
 
-                "prod_jkan_kiper" ->
+                "prod_ikan_kiper" ->
                     listOf(
+                        "prod_ikan_kiper",
                         "prod_jkan_kiper",
                         "product_ikan_kiper"
                     )
 
-                "prod_zebra_danlo" ->
+                "prod_zebra_danio" ->
                     listOf(
+                        "prod_zebra_danio",
                         "prod_zebra_danlo",
                         "product_zebra_danio"
                     )
@@ -2153,21 +1967,20 @@ private class KatalogAdapter(
                         "product_royal_gramma"
                     )
 
-                else ->
-                    listOf(resourceName)
+                else -> listOf(resourceName)
             }
 
-            val resourceId =
-                aliases.firstNotNullOfOrNull { candidate ->
+            val resourceId = aliases.firstNotNullOfOrNull { candidate ->
 
-                    imageView.resources.getIdentifier(
-                        candidate,
-                        "drawable",
-                        imageView.context.packageName
-                    ).takeIf {
-                        it != 0
-                    }
-                } ?: 0
+                imageView.resources.getIdentifier(
+                    candidate,
+                    "drawable",
+                    imageView.context.packageName
+                ).takeIf {
+                    it != 0
+                }
+
+            } ?: 0
 
             if (resourceId != 0) {
                 imageView.setImageResource(resourceId)
@@ -2176,7 +1989,7 @@ private class KatalogAdapter(
             return
         }
 
-        // CACHE GAMBAR
+        // CEK CACHE GAMBAR API
         val cached = imageCache.get(imageUrl)
 
         if (cached != null) {
@@ -2184,14 +1997,12 @@ private class KatalogAdapter(
             return
         }
 
-        // DOWNLOAD GAMBAR API
+        // LOAD GAMBAR DARI INTERNET
         imageExecutor.execute {
 
             try {
-
                 val connection =
-                    URL(imageUrl).openConnection()
-                            as HttpURLConnection
+                    URL(imageUrl).openConnection() as HttpURLConnection
 
                 connection.connectTimeout = 12000
                 connection.readTimeout = 12000
@@ -2209,10 +2020,7 @@ private class KatalogAdapter(
 
                 if (bitmap != null) {
 
-                    imageCache.put(
-                        imageUrl,
-                        bitmap
-                    )
+                    imageCache.put(imageUrl, bitmap)
 
                     imageView.post {
 
@@ -2232,16 +2040,12 @@ private class KatalogAdapter(
     // UPDATE DATA
     // =========================================================
 
-    fun update(
-        data: List<KatalogActivity.Product>
-    ) {
-
+    fun update(data: List<KatalogActivity.Product>) {
         items = data
         notifyDataSetChanged()
     }
 
     fun setTheme(light: Boolean) {
-
         isLight = light
         notifyDataSetChanged()
     }

@@ -164,14 +164,18 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
 
+                    <!-- GRID KATEGORI -->
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/rvCategories"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:nestedScrollingEnabled="false"
-                        android:overScrollMode="never" />
+                        android:overScrollMode="never"
+                        android:clipToPadding="false"
+                        android:paddingBottom="4dp" />
 
+                    <!-- TOMBOL LIHAT SEMUA -->
                     <TextView
                         android:id="@+id/btnShowAllCategories"
                         android:layout_width="wrap_content"
@@ -180,10 +184,12 @@
                         android:gravity="center"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
-                        android:text="Lihat Semua Kategori"
+                        android:text="Tampilkan Lebih Banyak"
                         android:textColor="#3157B7"
                         android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textStyle="bold"
+                        android:clickable="true"
+                        android:focusable="true" />
 
                 </LinearLayout>
 
@@ -393,7 +399,7 @@
         <include
             layout="@layout/view_bottom_nav"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="68dp" />
 
     </LinearLayout>
 

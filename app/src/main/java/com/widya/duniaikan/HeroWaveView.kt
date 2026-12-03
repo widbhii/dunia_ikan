@@ -8,20 +8,41 @@ import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
 
-class HeroWaveView @JvmOverloads constructor(
+class HomeWaveView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : View(context, attrs) {
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(249, 247, 255)
         style = Paint.Style.FILL
+        color = Color.rgb(248, 252, 254)
     }
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(24, 91, 85)
         style = Paint.Style.STROKE
         strokeWidth = 2f * resources.displayMetrics.density
+        color = Color.rgb(85, 201, 237)
+    }
+
+    private var isLightTheme = true
+
+    // Dipanggil dari MainActivity ketika tema berubah.
+    fun setTheme(isLight: Boolean) {
+        isLightTheme = isLight
+
+        fillPaint.color = if (isLightTheme) {
+            Color.rgb(248, 252, 254)
+        } else {
+            Color.rgb(7, 14, 27)
+        }
+
+        linePaint.color = if (isLightTheme) {
+            Color.rgb(85, 201, 237)
+        } else {
+            Color.rgb(35, 104, 145)
+        }
+
+        invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {

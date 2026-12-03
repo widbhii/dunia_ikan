@@ -1,7 +1,7 @@
-
 package com.widya.duniaikan
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -75,6 +76,7 @@ class OrdersActivity : ComponentActivity() {
         super.onResume()
 
         if (::root.isInitialized) {
+
             val savedLight = getSharedPreferences(
                 "dunia_ikan_theme",
                 MODE_PRIVATE
@@ -96,16 +98,17 @@ class OrdersActivity : ComponentActivity() {
             setBackgroundColor(bg)
         }
 
-        // NAVBAR ATAS GLOBAL
         val topNav = layoutInflater.inflate(
             R.layout.view_top_nav,
             root,
             false
         )
 
-        root.addView(topNav)
+        root.addView(
+            topNav,
+            LinearLayout.LayoutParams(-1, -2)
+        )
 
-        // SCROLL CONTENT
         val scroll = ScrollView(this).apply {
             clipToPadding = false
             isFillViewport = true
@@ -125,21 +128,19 @@ class OrdersActivity : ComponentActivity() {
 
         root.addView(
             scroll,
-            LinearLayout.LayoutParams(
-                -1,
-                0,
-                1f
-            )
+            LinearLayout.LayoutParams(-1, 0, 1f)
         )
 
-        // NAVBAR BAWAH GLOBAL
         val bottomNav = layoutInflater.inflate(
             R.layout.view_bottom_nav,
             root,
             false
         )
 
-        root.addView(bottomNav)
+        root.addView(
+            bottomNav,
+            LinearLayout.LayoutParams(-1, -2)
+        )
 
         setContentView(root)
 
@@ -152,7 +153,6 @@ class OrdersActivity : ComponentActivity() {
 
         val email = UserSession.getEmail(this)
 
-        // HEADER
         content.addView(
             text(
                 "Pesanan Saya",
@@ -173,16 +173,15 @@ class OrdersActivity : ComponentActivity() {
         )
 
         if (email.isNullOrBlank()) {
+
             showEmpty(
                 "Silakan login terlebih dahulu",
                 "Login untuk melihat riwayat pesananmu."
             )
 
-            addActionButton(
-                "Login Sekarang"
-            ) {
+            addActionButton("Login Sekarang") {
                 startActivity(
-                    android.content.Intent(
+                    Intent(
                         this,
                         LoginActivity::class.java
                     )
@@ -195,14 +194,13 @@ class OrdersActivity : ComponentActivity() {
         val orders = OrderStore.getAll(this, email)
 
         if (orders.isEmpty()) {
+
             showEmpty(
                 "Belum Ada Pesanan",
                 "Pesanan yang kamu buat akan muncul di halaman ini."
             )
 
-            addActionButton(
-                "Mulai Belanja"
-            ) {
+            addActionButton("Mulai Belanja") {
                 DuniaIkanNavigation.navigateTo(
                     this,
                     "catalog",
@@ -213,7 +211,10 @@ class OrdersActivity : ComponentActivity() {
             return
         }
 
-        // RINGKASAN
+        val pending = orders.count {
+            it.status == "Menunggu Pembayaran"
+        }
+
         val summary = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -224,10 +225,6 @@ class OrdersActivity : ComponentActivity() {
                 dp(15)
             )
             background = rounded(surface, 15)
-        }
-
-        val pending = orders.count {
-            it.status == "Menunggu Pembayaran"
         }
 
         val summaryText = LinearLayout(this).apply {
@@ -253,11 +250,7 @@ class OrdersActivity : ComponentActivity() {
 
         summary.addView(
             summaryText,
-            LinearLayout.LayoutParams(
-                0,
-                -2,
-                1f
-            )
+            LinearLayout.LayoutParams(0, -2, 1f)
         )
 
         content.addView(
@@ -424,6 +417,40 @@ class OrdersActivity : ComponentActivity() {
 
         addDivider(card)
 
+        // METODE PEMBAYARAN
+        val paymentInfo = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(
+                0,
+                dp(5),
+                0,
+                dp(5)
+            )
+        }
+
+        paymentInfo.addView(
+            text(
+                "Metode Pembayaran",
+                12,
+                secondary
+            )
+        )
+
+        paymentInfo.addView(
+            text(
+                order.paymentMethod,
+                14,
+                primary,
+                true
+            ).apply {
+                setPadding(0, dp(4), 0, 0)
+            }
+        )
+
+        card.addView(paymentInfo)
+
+        addDivider(card)
+
         val totalRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -458,6 +485,7 @@ class OrdersActivity : ComponentActivity() {
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.rgb(220, 65, 65))
                 setPadding(0, dp(12), 0, dp(12))
+
                 background = rounded(
                     if (isLight) {
                         Color.rgb(255, 241, 242)
@@ -472,14 +500,12 @@ class OrdersActivity : ComponentActivity() {
                 }
             }
 
-            val buttonLp = LinearLayout.LayoutParams(
-                -1,
-                -2
-            ).apply {
-                topMargin = dp(14)
-            }
-
-            card.addView(cancelButton, buttonLp)
+            card.addView(
+                cancelButton,
+                LinearLayout.LayoutParams(-1, -2).apply {
+                    topMargin = dp(14)
+                }
+            )
         }
 
         return card
@@ -506,14 +532,14 @@ class OrdersActivity : ComponentActivity() {
                     renderOrders()
                 }
 
-                android.widget.Toast.makeText(
+                Toast.makeText(
                     this,
                     if (success) {
                         "Pesanan berhasil dibatalkan"
                     } else {
                         "Pesanan tidak dapat dibatalkan"
                     },
-                    android.widget.Toast.LENGTH_SHORT
+                    Toast.LENGTH_SHORT
                 ).show()
             }
             .show()
@@ -536,11 +562,7 @@ class OrdersActivity : ComponentActivity() {
         }
 
         empty.addView(
-            text(
-                "📦",
-                48,
-                secondary
-            ).apply {
+            text("📦", 48, secondary).apply {
                 gravity = Gravity.CENTER
             }
         )
@@ -583,7 +605,10 @@ class OrdersActivity : ComponentActivity() {
             setTextColor(Color.WHITE)
             setPadding(0, dp(14), 0, dp(14))
             background = rounded(accent, 12)
-            setOnClickListener { action() }
+
+            setOnClickListener {
+                action()
+            }
         }
 
         content.addView(
@@ -621,6 +646,7 @@ class OrdersActivity : ComponentActivity() {
         color: Int,
         bold: Boolean = false
     ) = TextView(this).apply {
+
         text = value
         textSize = size.toFloat()
         setTextColor(color)

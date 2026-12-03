@@ -12,7 +12,6 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -29,23 +28,17 @@ android {
 }
 
 dependencies {
-
-    // AndroidX
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
-
-    // Material Design
     implementation(libs.material)
 
-    // RecyclerView
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation(libs.okhttp)
 
-    // Flexbox: kategori Panduan otomatis menjadi beberapa baris
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("com.google.android.flexbox:flexbox:3.0.0")
 
-    // Testing
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

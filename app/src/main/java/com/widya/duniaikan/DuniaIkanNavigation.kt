@@ -16,11 +16,7 @@ object DuniaIkanNavigation {
             isDark = { !isLightTheme() },
             onToggleTheme = toggleTheme,
             onNavigate = { destination ->
-                navigateTo(
-                    activity,
-                    destination,
-                    currentPage
-                )
+                navigateTo(activity, destination, currentPage)
             }
         ).show()
     }
@@ -30,8 +26,8 @@ object DuniaIkanNavigation {
         destination: String,
         currentPage: String
     ) {
-        val target = when (destination) {
-            "home" -> MainActivity::class.java
+        val target = when (destination.lowercase().trim()) {
+            "home", "main" -> MainActivity::class.java
             "catalog" -> KatalogActivity::class.java
             "freshwater" -> AirTawarActivity::class.java
             "saltwater" -> AirLautActivity::class.java
@@ -44,18 +40,15 @@ object DuniaIkanNavigation {
             "login" -> LoginActivity::class.java
             "register" -> RegisterActivity::class.java
             "profile" -> ProfileActivity::class.java
-            else -> null
-        } ?: return
-
-        if (
-            destination.equals(currentPage, ignoreCase = true) ||
-            activity.javaClass == target
-        ) {
-            return
+            else -> return
         }
 
+        if (activity.javaClass == target) return
+
         activity.startActivity(
-            Intent(activity, target)
+            Intent(activity, target).apply {
+                addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+            }
         )
     }
 }

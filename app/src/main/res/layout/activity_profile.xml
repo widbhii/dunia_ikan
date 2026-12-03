@@ -5,7 +5,6 @@
     android:layout_height="match_parent"
     android:background="#071326">
 
-    <!-- KONTEN UTAMA -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -16,6 +15,7 @@
             android:layout_height="0dp"
             android:layout_weight="1"
             android:fillViewport="true"
+            android:clipToPadding="false"
             android:scrollbars="none">
 
             <LinearLayout
@@ -71,14 +71,24 @@
 
                         <TextView
                             android:id="@+id/profileAvatar"
-                            android:layout_width="76dp"
-                            android:layout_height="76dp"
+                            android:layout_width="84dp"
+                            android:layout_height="84dp"
                             android:layout_marginTop="20dp"
                             android:background="#55C9ED"
                             android:gravity="center"
                             android:text="DI"
                             android:textColor="#FFFFFF"
-                            android:textSize="25sp"
+                            android:textSize="27sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:text="DUNIAIKAN MEMBER"
+                            android:textColor="#E3F7FF"
+                            android:textSize="10sp"
+                            android:letterSpacing="0.15"
                             android:textStyle="bold" />
 
                     </LinearLayout>
@@ -90,7 +100,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="18dp">
+                    android:paddingStart="18dp"
+                    android:paddingEnd="18dp"
+                    android:paddingTop="20dp"
+                    android:paddingBottom="18dp">
 
                     <!-- KARTU AKUN -->
                     <LinearLayout
@@ -102,12 +115,22 @@
                         android:background="#0F223B">
 
                         <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="INFORMASI AKUN"
+                            android:textColor="#55C9ED"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            android:letterSpacing="0.1" />
+
+                        <TextView
                             android:id="@+id/tvAccountTitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
                             android:text="Selamat datang!"
                             android:textColor="#FFFFFF"
-                            android:textSize="19sp"
+                            android:textSize="21sp"
                             android:textStyle="bold" />
 
                         <TextView
@@ -115,8 +138,28 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
+                            android:background="#193B3A"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:paddingTop="7dp"
+                            android:paddingBottom="7dp"
                             android:text="● Belum login"
                             android:textColor="#6FE0B7"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="1dp"
+                            android:layout_marginTop="18dp"
+                            android:layout_marginBottom="16dp"
+                            android:background="#33465D" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Detail akun"
+                            android:textColor="#55C9ED"
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
@@ -124,17 +167,34 @@
                             android:id="@+id/tvAccountDescription"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:text="Masuk ke akunmu untuk menikmati pengalaman DuniaIkan dan mengelola aktivitasmu."
+                            android:layout_marginTop="10dp"
+                            android:text="Masuk ke akunmu untuk menikmati pengalaman DuniaIkan."
                             android:textColor="#B1C2D7"
                             android:textSize="13sp"
-                            android:lineSpacingExtra="4dp" />
+                            android:lineSpacingExtra="5dp" />
 
+                        <!-- EDIT PROFIL -->
+                        <TextView
+                            android:id="@+id/btnProfileEdit"
+                            android:layout_width="match_parent"
+                            android:layout_height="48dp"
+                            android:layout_marginTop="22dp"
+                            android:background="#19334E"
+                            android:gravity="center"
+                            android:text="✎   Edit Profil"
+                            android:textColor="#55C9ED"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:visibility="gone" />
+
+                        <!-- LOGIN / LOGOUT -->
                         <TextView
                             android:id="@+id/btnProfileLogin"
                             android:layout_width="match_parent"
                             android:layout_height="48dp"
-                            android:layout_marginTop="20dp"
+                            android:layout_marginTop="12dp"
                             android:background="#2BA0CF"
                             android:gravity="center"
                             android:text="Masuk ke Akun"
@@ -144,6 +204,7 @@
                             android:clickable="true"
                             android:focusable="true" />
 
+                        <!-- REGISTER -->
                         <TextView
                             android:id="@+id/btnProfileRegister"
                             android:layout_width="match_parent"
@@ -160,17 +221,34 @@
 
                     </LinearLayout>
 
-                    <!-- INFORMASI -->
-                    <TextView
-                        android:id="@+id/tvProfileInfo"
+                    <!-- INFORMASI TAMBAHAN -->
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="20dp"
+                        android:layout_marginTop="18dp"
+                        android:orientation="vertical"
                         android:gravity="center"
-                        android:padding="12dp"
-                        android:text="DuniaIkan • Temukan dunia bawah air yang menakjubkan."
-                        android:textColor="#9EADC2"
-                        android:textSize="11sp" />
+                        android:padding="18dp"
+                        android:background="#10243B">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="🐠"
+                            android:textSize="25sp" />
+
+                        <TextView
+                            android:id="@+id/tvProfileInfo"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center"
+                            android:text="DuniaIkan • Temukan dunia bawah air yang menakjubkan."
+                            android:textColor="#9EADC2"
+                            android:textSize="11sp"
+                            android:lineSpacingExtra="3dp" />
+
+                    </LinearLayout>
 
                 </LinearLayout>
 
@@ -186,7 +264,7 @@
 
     </LinearLayout>
 
-    <!-- NAVBAR ATAS GLASS OVERLAY -->
+    <!-- NAVBAR ATAS -->
     <include
         layout="@layout/view_top_nav"
         android:layout_width="match_parent"

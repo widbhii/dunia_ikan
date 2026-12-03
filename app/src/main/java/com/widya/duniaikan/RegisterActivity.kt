@@ -2,14 +2,12 @@ package com.widya.duniaikan
 
 import android.content.Intent
 import android.os.Bundle
-import android.text.method.HideReturnsTransformationMethod
-import android.text.method.PasswordTransformationMethod
+import android.text.InputType
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -23,17 +21,18 @@ class RegisterActivity : ComponentActivity() {
     private lateinit var etNamaToko: EditText
     private lateinit var etCatatanAdmin: EditText
 
-    private lateinit var layoutSellerFields: LinearLayout
-    private lateinit var cardPembeli: LinearLayout
-    private lateinit var cardPenjual: LinearLayout
+    private lateinit var layoutSellerFields: View
+    private lateinit var cardPembeli: View
+    private lateinit var cardPenjual: View
 
     private lateinit var tvRegisterDescription: TextView
     private lateinit var tvTogglePassword: TextView
     private lateinit var tvToggleKonfirmasi: TextView
+    private lateinit var tvLogin: TextView
+    private lateinit var tvBeranda: TextView
 
-    private lateinit var btnAuthTheme: ImageView
     private lateinit var btnDaftar: Button
-    private lateinit var authRoot: ScrollView
+    private lateinit var btnAuthTheme: ImageView
 
     private var selectedRole = "pembeli"
     private var passwordVisible = false
@@ -41,18 +40,22 @@ class RegisterActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         setContentView(R.layout.activity_register)
 
         initViews()
-        setupTheme()
-        setupAccountType()
+        applyAuthTheme()
+        setupRoleSelection()
         setupPasswordToggle()
         setupActions()
+        updateRoleUI()
+
+        btnAuthTheme.setOnClickListener {
+            AuthTheme.toggle(this)
+        }
     }
 
     private fun initViews() {
-        authRoot = findViewById(R.id.authRoot)
-
         etNama = findViewById(R.id.etNama)
         etEmail = findViewById(R.id.etEmail)
         etPassword = findViewById(R.id.etPassword)
@@ -60,7 +63,9 @@ class RegisterActivity : ComponentActivity() {
         etNamaToko = findViewById(R.id.etNamaToko)
         etCatatanAdmin = findViewById(R.id.etCatatanAdmin)
 
-        layoutSellerFields = findViewById(R.id.layoutSellerFields)
+        layoutSellerFields =
+            findViewById(R.id.layoutSellerFields)
+
         cardPembeli = findViewById(R.id.cardPembeli)
         cardPenjual = findViewById(R.id.cardPenjual)
 
@@ -73,249 +78,301 @@ class RegisterActivity : ComponentActivity() {
         tvToggleKonfirmasi =
             findViewById(R.id.tvToggleKonfirmasi)
 
-        btnAuthTheme = findViewById(R.id.btnAuthTheme)
+        tvLogin = findViewById(R.id.tvLogin)
+        tvBeranda = findViewById(R.id.tvBeranda)
+
         btnDaftar = findViewById(R.id.btnDaftar)
+
+        btnAuthTheme = findViewById(R.id.btnAuthTheme)
     }
 
     private fun applyAuthTheme() {
+        val root = findViewById<View>(
+            R.id.authRoot
+        )
+
+        val card = findViewById<ViewGroup>(
+            R.id.authCard
+        )
+
         AuthTheme.apply(
             activity = this,
-            root = authRoot,
-            themeButton = btnAuthTheme,
-            selectedRole = selectedRole
+            root = root,
+            card = card,
+            themeButton = btnAuthTheme
         )
     }
 
-    private fun setupTheme() {
-        applyAuthTheme()
+    private fun setupRoleSelection() {
 
-        btnAuthTheme.setOnClickListener {
-            AuthTheme.toggle(this)
-            applyAuthTheme()
-
-            val message = if (AuthTheme.isLight(this)) {
-                "Mode terang dipilih"
-            } else {
-                "Mode gelap dipilih"
-            }
-
-            Toast.makeText(
-                this,
-                message,
-                Toast.LENGTH_SHORT
-            ).show()
-        }
-    }
-
-    private fun setupAccountType() {
         cardPembeli.setOnClickListener {
-            selectBuyer()
+            selectedRole = "pembeli"
+            updateRoleUI()
         }
 
         cardPenjual.setOnClickListener {
-            selectSeller()
+            selectedRole = "penjual"
+            updateRoleUI()
         }
-
-        selectBuyer()
     }
 
-    private fun selectBuyer() {
-        selectedRole = "pembeli"
+    private fun updateRoleUI() {
+        val isSeller = selectedRole == "penjual"
 
-        layoutSellerFields.visibility = View.GONE
-
-        tvRegisterDescription.text =
-            "Daftar gratis sebagai pembeli untuk memesan ikan dan menyimpan riwayat konsultasi."
-
-        btnDaftar.text = "Buat Akun"
-
-        applyAuthTheme()
-    }
-
-    private fun selectSeller() {
-        selectedRole = "penjual"
-
-        layoutSellerFields.visibility = View.VISIBLE
+        layoutSellerFields.visibility =
+            if (isSeller) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            }
 
         tvRegisterDescription.text =
-            "Ajukan akun penjual untuk mulai menawarkan ikan hias di Dunia Ikan."
+            if (isSeller) {
+                "Lengkapi informasi toko untuk mendaftar sebagai penjual."
+            } else {
+                "Buat akun untuk mulai menjelajahi DuniaIkan."
+            }
 
-        btnDaftar.text = "Ajukan Akun Penjual"
+        cardPembeli.alpha =
+            if (isSeller) 0.65f else 1f
 
-        applyAuthTheme()
+        cardPenjual.alpha =
+            if (isSeller) 1f else 0.65f
     }
 
     private fun setupPasswordToggle() {
 
-        // Tampilkan / sembunyikan password.
         tvTogglePassword.setOnClickListener {
             passwordVisible = !passwordVisible
 
-            if (passwordVisible) {
-                etPassword.transformationMethod =
-                    HideReturnsTransformationMethod.getInstance()
+            etPassword.inputType =
+                if (passwordVisible) {
+                    InputType.TYPE_CLASS_TEXT or
+                            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                } else {
+                    InputType.TYPE_CLASS_TEXT or
+                            InputType.TYPE_TEXT_VARIATION_PASSWORD
+                }
 
-                tvTogglePassword.text = "◎"
-            } else {
-                etPassword.transformationMethod =
-                    PasswordTransformationMethod.getInstance()
+            etPassword.setSelection(
+                etPassword.text.length
+            )
 
-                tvTogglePassword.text = "◉"
-            }
-
-            etPassword.setSelection(etPassword.text.length)
+            tvTogglePassword.text =
+                if (passwordVisible) {
+                    "Sembunyikan"
+                } else {
+                    "Lihat"
+                }
         }
 
-        // Tampilkan / sembunyikan konfirmasi password.
         tvToggleKonfirmasi.setOnClickListener {
             confirmationVisible = !confirmationVisible
 
-            if (confirmationVisible) {
-                etKonfirmasi.transformationMethod =
-                    HideReturnsTransformationMethod.getInstance()
+            etKonfirmasi.inputType =
+                if (confirmationVisible) {
+                    InputType.TYPE_CLASS_TEXT or
+                            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                } else {
+                    InputType.TYPE_CLASS_TEXT or
+                            InputType.TYPE_TEXT_VARIATION_PASSWORD
+                }
 
-                tvToggleKonfirmasi.text = "◎"
-            } else {
-                etKonfirmasi.transformationMethod =
-                    PasswordTransformationMethod.getInstance()
+            etKonfirmasi.setSelection(
+                etKonfirmasi.text.length
+            )
 
-                tvToggleKonfirmasi.text = "◉"
-            }
-
-            etKonfirmasi.setSelection(etKonfirmasi.text.length)
+            tvToggleKonfirmasi.text =
+                if (confirmationVisible) {
+                    "Sembunyikan"
+                } else {
+                    "Lihat"
+                }
         }
     }
 
     private fun setupActions() {
 
-        // DAFTAR
         btnDaftar.setOnClickListener {
             register()
         }
 
-        // SUDAH PUNYA AKUN -> LOGIN
-        // Gunakan View agar tidak bergantung pada tipe XML.
-        findViewById<View>(R.id.tvLogin)?.setOnClickListener {
-            openLogin()
-        }
-
-        // BERANDA -> MAIN ACTIVITY
-        findViewById<View>(R.id.tvBeranda)?.setOnClickListener {
+        tvLogin.setOnClickListener {
             startActivity(
-                Intent(this, MainActivity::class.java)
+                Intent(
+                    this,
+                    LoginActivity::class.java
+                )
             )
+
             finish()
         }
 
-        // GOOGLE
-        // Aman jika btnGoogle berupa LinearLayout.
-        findViewById<View>(R.id.btnGoogle)?.setOnClickListener {
-            Toast.makeText(
-                this,
-                "Pendaftaran Google belum dihubungkan.",
-                Toast.LENGTH_SHORT
-            ).show()
-        }
+        // Beranda menuju MainActivity.
+        tvBeranda.setOnClickListener {
 
-        // FACEBOOK
-        // Aman jika btnFacebook berupa LinearLayout atau Button.
-        findViewById<View>(R.id.btnFacebook)?.setOnClickListener {
-            Toast.makeText(
+            val intent = Intent(
                 this,
-                "Pendaftaran Facebook belum dihubungkan.",
-                Toast.LENGTH_SHORT
-            ).show()
+                MainActivity::class.java
+            ).apply {
+                flags =
+                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
+                            Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+
+            startActivity(intent)
+            finish()
         }
     }
 
     private fun register() {
 
-        val nama = etNama.text.toString().trim()
+        val name = etNama.text.toString().trim()
         val email = etEmail.text.toString().trim()
         val password = etPassword.text.toString()
-        val konfirmasi = etKonfirmasi.text.toString()
-        val namaToko = etNamaToko.text.toString().trim()
+        val confirmation = etKonfirmasi.text.toString()
+        val shopName = etNamaToko.text.toString().trim()
 
-        // Validasi nama.
-        if (nama.isEmpty()) {
-            etNama.error = "Nama lengkap wajib diisi"
+        if (name.isEmpty()) {
+            etNama.error = "Nama wajib diisi"
             etNama.requestFocus()
             return
         }
 
-        // Validasi email.
         if (email.isEmpty()) {
             etEmail.error = "Email wajib diisi"
             etEmail.requestFocus()
             return
         }
 
-        if (!android.util.Patterns.EMAIL_ADDRESS
-                .matcher(email).matches()
+        if (
+            !android.util.Patterns.EMAIL_ADDRESS
+                .matcher(email)
+                .matches()
         ) {
             etEmail.error = "Format email tidak valid"
             etEmail.requestFocus()
             return
         }
 
-        // Validasi nama toko khusus penjual.
-        if (selectedRole == "penjual" && namaToko.isEmpty()) {
-            etNamaToko.error = "Nama toko wajib diisi"
-            etNamaToko.requestFocus()
-            return
-        }
-
-        // Validasi password.
         if (password.length < 8) {
-            etPassword.error = "Kata sandi minimal 8 karakter"
+            etPassword.error = "Password minimal 8 karakter"
             etPassword.requestFocus()
             return
         }
 
-        // Validasi konfirmasi password.
-        if (konfirmasi.isEmpty()) {
-            etKonfirmasi.error =
-                "Konfirmasi kata sandi wajib diisi"
+        if (confirmation != password) {
+            etKonfirmasi.error = "Konfirmasi password tidak sama"
             etKonfirmasi.requestFocus()
             return
         }
 
-        if (password != konfirmasi) {
-            etKonfirmasi.error =
-                "Kata sandi tidak sama"
-            etKonfirmasi.requestFocus()
+        // Backend belum menyediakan endpoint pengajuan penjual.
+        if (selectedRole == "penjual") {
+
+            if (shopName.isEmpty()) {
+                etNamaToko.error = "Nama toko wajib diisi"
+                etNamaToko.requestFocus()
+                return
+            }
+
+            Toast.makeText(
+                this,
+                "Pendaftaran penjual belum tersedia. Silakan daftar sebagai pembeli terlebih dahulu.",
+                Toast.LENGTH_LONG
+            ).show()
+
             return
         }
 
-        val message = if (selectedRole == "penjual") {
-            "Pengajuan akun penjual berhasil disiapkan. Silakan masuk."
-        } else {
-            "Pendaftaran berhasil. Silakan masuk."
-        }
+        btnDaftar.isEnabled = false
+        btnDaftar.text = "Mendaftarkan..."
 
-        Toast.makeText(
-            this,
-            message,
-            Toast.LENGTH_LONG
-        ).show()
+        ApiClient.register(
+            name = name,
+            email = email,
+            password = password,
+            callback = object : ApiClient.ApiCallback {
 
-        // Setelah daftar, kembali ke Login.
-        // Email otomatis diisi pada halaman Login.
-        val nextIntent = Intent(
-            this,
-            LoginActivity::class.java
-        ).apply {
-            putExtra("registered_email", email)
-        }
+                override fun onResult(
+                    result: ApiClient.ApiResult
+                ) {
 
-        startActivity(nextIntent)
-        finish()
-    }
+                    runOnUiThread {
 
-    private fun openLogin() {
-        startActivity(
-            Intent(this, LoginActivity::class.java)
+                        btnDaftar.isEnabled = true
+                        btnDaftar.text = "Buat Akun"
+
+                        if (!result.success) {
+                            Toast.makeText(
+                                this@RegisterActivity,
+                                result.message,
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            return@runOnUiThread
+                        }
+
+                        val response = result.data
+
+                        val token = response
+                            ?.optString("token")
+                            .orEmpty()
+
+                        val user = response
+                            ?.optJSONObject("user")
+
+                        if (token.isBlank() || user == null) {
+                            Toast.makeText(
+                                this@RegisterActivity,
+                                "Respons registrasi dari server tidak lengkap.",
+                                Toast.LENGTH_LONG
+                            ).show()
+
+                            return@runOnUiThread
+                        }
+
+                        UserSession.saveSession(
+                            context = this@RegisterActivity,
+                            token = token,
+                            email = user.optString(
+                                "email",
+                                email
+                            ),
+                            name = user.optString(
+                                "name",
+                                name
+                            ),
+                            role = user.optString(
+                                "role",
+                                "buyer"
+                            ),
+                            sellerStatus = user.optString(
+                                "seller_status",
+                                "none"
+                            )
+                        )
+
+                        Toast.makeText(
+                            this@RegisterActivity,
+                            "Registrasi berhasil! Selamat datang di DuniaIkan.",
+                            Toast.LENGTH_LONG
+                        ).show()
+
+                        val intent = Intent(
+                            this@RegisterActivity,
+                            MainActivity::class.java
+                        ).apply {
+                            flags =
+                                Intent.FLAG_ACTIVITY_NEW_TASK or
+                                        Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        }
+
+                        startActivity(intent)
+                        finish()
+                    }
+                }
+            }
         )
-        finish()
     }
 }

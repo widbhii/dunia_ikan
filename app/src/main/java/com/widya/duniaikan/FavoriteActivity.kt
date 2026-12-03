@@ -78,7 +78,6 @@ class FavoriteActivity : ComponentActivity() {
   applyTheme()
   renderFavorites()
 
-  // Navbar global yang sama dengan halaman lainnya.
   GlobalNavbar.setup(this, "favorites")
  }
 
@@ -96,6 +95,30 @@ class FavoriteActivity : ComponentActivity() {
 
   renderFavorites()
   GlobalNavbar.setup(this, "favorites")
+ }
+
+ // =====================================================
+ // LOGIN CHECK
+ // =====================================================
+
+ private fun checkLogin(): Boolean {
+  if (UserSession.isLoggedIn(this)) {
+   return true
+  }
+
+  Toast.makeText(
+   this,
+   "Silakan login terlebih dahulu untuk menambahkan produk ke keranjang.",
+   Toast.LENGTH_LONG
+  ).show()
+
+  startActivity(
+   Intent(this, LoginActivity::class.java).apply {
+    putExtra("login_from_favorites_cart", true)
+   }
+  )
+
+  return false
  }
 
  // =====================================================
@@ -121,6 +144,7 @@ class FavoriteActivity : ComponentActivity() {
 
   findViewById<TextView>(R.id.btnExploreFavorites).apply {
    setTextColor(Color.WHITE)
+
    background = rounded(
     Color.rgb(49, 87, 183),
     14
@@ -136,7 +160,7 @@ class FavoriteActivity : ComponentActivity() {
 
   list.removeAllViews()
 
-  val items = FavoriteStore.getAll(this)
+  val items = FavoritesStore.getAll(this)
 
   findViewById<TextView>(R.id.tvFavoriteCount).text =
    "${items.size} produk tersimpan"
@@ -163,6 +187,7 @@ class FavoriteActivity : ComponentActivity() {
   val emptyContainer = LinearLayout(this).apply {
    orientation = LinearLayout.VERTICAL
    gravity = Gravity.CENTER
+
    setPadding(
     dp(24),
     dp(65),
@@ -176,9 +201,7 @@ class FavoriteActivity : ComponentActivity() {
     text = "♡"
     textSize = 62f
     gravity = Gravity.CENTER
-    setTextColor(
-     Color.rgb(100, 150, 190)
-    )
+    setTextColor(Color.rgb(100, 150, 190))
    }
   )
 
@@ -222,7 +245,7 @@ class FavoriteActivity : ComponentActivity() {
  // =====================================================
 
  private fun addFavoriteCard(
-  item: FavoriteStore.Item
+  item: FavoritesStore.Item
  ) {
 
   val card = LinearLayout(this).apply {
@@ -274,14 +297,12 @@ class FavoriteActivity : ComponentActivity() {
    TextView(this).apply {
     text = money.format(item.price)
     textSize = 17f
-    setTextColor(
-     Color.rgb(48, 160, 205)
-    )
+    setTextColor(Color.rgb(48, 160, 205))
     setTypeface(null, Typeface.BOLD)
    }
   )
 
-  // Tombol
+  // Tombol aksi
   val actions = LinearLayout(this).apply {
    orientation = LinearLayout.HORIZONTAL
    gravity = Gravity.CENTER_VERTICAL
@@ -294,6 +315,7 @@ class FavoriteActivity : ComponentActivity() {
    )
   }
 
+  // Tombol keranjang
   val cartButton = TextView(this).apply {
    text = "+ Keranjang"
    textSize = 12f
@@ -314,6 +336,11 @@ class FavoriteActivity : ComponentActivity() {
    )
 
    setOnClickListener {
+
+    // WAJIB LOGIN SEBELUM MENAMBAHKAN KERANJANG
+    if (!checkLogin()) {
+     return@setOnClickListener
+    }
 
     CartStore.add(
      this@FavoriteActivity,
@@ -337,12 +364,11 @@ class FavoriteActivity : ComponentActivity() {
 
   val spacer = View(this)
 
+  // Tombol hapus satu produk
   val removeButton = TextView(this).apply {
    text = "Hapus ♡"
    textSize = 12f
-   setTextColor(
-    Color.rgb(220, 75, 75)
-   )
+   setTextColor(Color.rgb(220, 75, 75))
    setTypeface(null, Typeface.BOLD)
 
    setPadding(
@@ -354,7 +380,7 @@ class FavoriteActivity : ComponentActivity() {
 
    setOnClickListener {
 
-    FavoriteStore.remove(
+    FavoritesStore.remove(
      this@FavoriteActivity,
      item.id
     )
@@ -407,7 +433,7 @@ class FavoriteActivity : ComponentActivity() {
 
  private fun clearFavorites() {
 
-  FavoriteStore.clear(this)
+  FavoritesStore.clear(this)
 
   Toast.makeText(
    this,

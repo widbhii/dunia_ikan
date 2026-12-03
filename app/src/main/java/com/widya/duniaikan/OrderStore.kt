@@ -1,31 +1,8 @@
-
 package com.widya.duniaikan
 
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
-
-object UserSession {
-
-    private const val PREF_NAME = "dunia_ikan_session"
-    private const val KEY_EMAIL = "user_email"
-
-    fun saveEmail(context: Context, email: String) {
-        context.getSharedPreferences(
-            PREF_NAME,
-            Context.MODE_PRIVATE
-        ).edit()
-            .putString(KEY_EMAIL, email)
-            .apply()
-    }
-
-    fun getEmail(context: Context): String? {
-        return context.getSharedPreferences(
-            PREF_NAME,
-            Context.MODE_PRIVATE
-        ).getString(KEY_EMAIL, null)
-    }
-}
 
 object OrderStore {
 
@@ -47,10 +24,16 @@ object OrderStore {
         val buyerEmail: String,
         val createdAt: Long,
         val status: String,
-        val items: List<OrderItem>
+        val items: List<OrderItem>,
+        val buyerName: String = "",
+        val buyerPhone: String = "",
+        val shippingAddress: String = "",
+        val paymentMethod: String = "Belum dipilih"
     ) {
         val total: Long
-            get() = items.sumOf { it.price * it.quantity }
+            get() = items.sumOf {
+                it.price * it.quantity
+            }
     }
 
     @Synchronized
@@ -70,6 +53,7 @@ object OrderStore {
             val array = JSONArray(raw)
 
             for (i in 0 until array.length()) {
+
                 val obj = array.optJSONObject(i) ?: continue
 
                 val itemArray = obj.optJSONArray("items")
@@ -78,6 +62,7 @@ object OrderStore {
                 val items = mutableListOf<OrderItem>()
 
                 for (j in 0 until itemArray.length()) {
+
                     val item = itemArray.optJSONObject(j)
                         ?: continue
 
@@ -105,30 +90,54 @@ object OrderStore {
                         "status",
                         "Menunggu Pembayaran"
                     ),
-                    items = items
+                    items = items,
+                    buyerName = obj.optString("buyerName"),
+                    buyerPhone = obj.optString("buyerPhone"),
+                    shippingAddress = obj.optString("shippingAddress"),
+                    paymentMethod = obj.optString(
+                        "paymentMethod",
+                        "Belum dipilih"
+                    )
                 )
 
-                if (email == null ||
+                if (
+                    email == null ||
                     order.buyerEmail.equals(email, true)
                 ) {
                     result.add(order)
                 }
             }
 
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
 
-        return result.sortedByDescending { it.createdAt }
+        return result.sortedByDescending {
+            it.createdAt
+        }
     }
 
     @Synchronized
     fun create(
         context: Context,
         email: String,
-        cartItems: List<CartStore.Item>
+        cartItems: List<CartStore.Item>,
+        buyerName: String,
+        buyerPhone: String,
+        shippingAddress: String,
+        paymentMethod: String
     ): Order? {
 
         if (cartItems.isEmpty()) return null
+
+        if (
+            buyerName.isBlank() ||
+            buyerPhone.isBlank() ||
+            shippingAddress.isBlank() ||
+            paymentMethod.isBlank()
+        ) {
+            return null
+        }
 
         val orderItems = cartItems.map {
             OrderItem(
@@ -149,10 +158,15 @@ object OrderStore {
             buyerEmail = email,
             createdAt = timestamp,
             status = "Menunggu Pembayaran",
-            items = orderItems
+            items = orderItems,
+            buyerName = buyerName,
+            buyerPhone = buyerPhone,
+            shippingAddress = shippingAddress,
+            paymentMethod = paymentMethod
         )
 
         val orders = getAll(context).toMutableList()
+
         orders.add(0, order)
 
         save(context, orders)
@@ -201,6 +215,7 @@ object OrderStore {
             val itemArray = JSONArray()
 
             order.items.forEach { item ->
+
                 itemArray.put(
                     JSONObject().apply {
                         put("id", item.id)
@@ -220,6 +235,13 @@ object OrderStore {
                     put("buyerEmail", order.buyerEmail)
                     put("createdAt", order.createdAt)
                     put("status", order.status)
+
+                    put("buyerName", order.buyerName)
+                    put("buyerPhone", order.buyerPhone)
+                    put("shippingAddress", order.shippingAddress)
+
+                    put("paymentMethod", order.paymentMethod)
+
                     put("items", itemArray)
                 }
             )

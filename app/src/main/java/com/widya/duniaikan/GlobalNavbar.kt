@@ -22,34 +22,20 @@ object GlobalNavbar {
 
     private const val PREF_THEME = "dunia_ikan_theme"
     private const val KEY_LIGHT = "light"
-
     private const val ACTIVE_CYAN = "#55C9ED"
 
-    // =====================================================
-    // HELPER DP
-    // =====================================================
-
     private fun dp(activity: Activity, value: Int): Int {
-        return (
-                value * activity.resources.displayMetrics.density
-                ).toInt()
+        return (value * activity.resources.displayMetrics.density).toInt()
     }
-
-    // =====================================================
-    // TEMA
-    // =====================================================
 
     fun isLightTheme(activity: Activity): Boolean {
         return activity.getSharedPreferences(
             PREF_THEME,
             Activity.MODE_PRIVATE
-        ).getBoolean(KEY_LIGHT, false)
+        ).getBoolean(KEY_LIGHT, true)
     }
 
-    fun setup(
-        activity: Activity,
-        currentPage: String
-    ) {
+    fun setup(activity: Activity, currentPage: String) {
         setupTop(activity, currentPage)
         setupBottom(activity, currentPage)
     }
@@ -62,34 +48,16 @@ object GlobalNavbar {
         activity: Activity,
         currentPage: String
     ) {
-
         val topNav = activity.findViewById<View>(
             R.id.globalTopNav
         ) ?: return
 
-        val logo = topNav.findViewById<ImageView>(
-            R.id.homeLogo
-        )
-
-        val search = topNav.findViewById<ImageView>(
-            R.id.btnSearch
-        )
-
-        val theme = topNav.findViewById<ImageView>(
-            R.id.btnTheme
-        )
-
-        val cart = topNav.findViewById<ImageView>(
-            R.id.btnCart
-        )
-
-        val register = topNav.findViewById<TextView>(
-            R.id.btnDaftarHeader
-        )
-
-        val menu = topNav.findViewById<ImageView>(
-            R.id.btnMenu
-        )
+        val logo = topNav.findViewById<ImageView>(R.id.homeLogo)
+        val search = topNav.findViewById<ImageView>(R.id.btnSearch)
+        val theme = topNav.findViewById<ImageView>(R.id.btnTheme)
+        val cart = topNav.findViewById<ImageView>(R.id.btnCart)
+        val register = topNav.findViewById<TextView>(R.id.btnDaftarHeader)
+        val menu = topNav.findViewById<ImageView>(R.id.btnMenu)
 
         val light = isLightTheme(activity)
 
@@ -99,40 +67,23 @@ object GlobalNavbar {
             Color.WHITE
         }
 
-        // BACKGROUND NAVBAR
-
         topNav.background = GradientDrawable().apply {
-
             setColor(
-                if (light) {
-                    Color.argb(218, 255, 255, 255)
-                } else {
-                    Color.argb(166, 7, 14, 27)
-                }
+                if (light) Color.argb(218, 255, 255, 255)
+                else Color.argb(166, 7, 14, 27)
             )
 
             setStroke(
                 dp(activity, 1),
-                if (light) {
-                    Color.argb(95, 255, 255, 255)
-                } else {
-                    Color.argb(65, 255, 255, 255)
-                }
+                if (light) Color.argb(95, 255, 255, 255)
+                else Color.argb(65, 255, 255, 255)
             )
         }
 
-        topNav.elevation = 0f
-
-        // LOGO
-
         logo?.apply {
-
             setImageResource(
-                if (light) {
-                    R.drawable.brand_logo_dark
-                } else {
-                    R.drawable.brand_logo_white
-                }
+                if (light) R.drawable.brand_logo_dark
+                else R.drawable.brand_logo_white
             )
 
             scaleType = ImageView.ScaleType.FIT_CENTER
@@ -142,27 +93,17 @@ object GlobalNavbar {
             }
         }
 
-        // SEARCH
-
         search?.apply {
-
             setColorFilter(foreground)
-
             setOnClickListener {
                 showSearchDialog(activity)
             }
         }
 
-        // THEME
-
         theme?.apply {
-
             setImageResource(
-                if (light) {
-                    R.drawable.ic_moon
-                } else {
-                    R.drawable.ic_sun
-                }
+                if (light) R.drawable.ic_moon
+                else R.drawable.ic_sun
             )
 
             setColorFilter(foreground)
@@ -172,46 +113,37 @@ object GlobalNavbar {
             }
         }
 
-        // CART
-
         cart?.apply {
-
             setColorFilter(foreground)
-
             setOnClickListener {
                 navigate(activity, "cart", currentPage)
             }
         }
 
-        // DAFTAR
-
         register?.apply {
+            visibility = if (UserSession.isLoggedIn(activity)) {
+                View.GONE
+            } else {
+                View.VISIBLE
+            }
 
             text = "Daftar"
             isAllCaps = false
             gravity = Gravity.CENTER
             textSize = 11f
             typeface = Typeface.DEFAULT_BOLD
-
             setTextColor(Color.WHITE)
-
-            setBackgroundResource(
-                R.drawable.bg_global_register
-            )
+            setBackgroundResource(R.drawable.bg_global_register)
 
             setOnClickListener {
                 navigate(activity, "register", currentPage)
             }
         }
 
-        // MENU SIDEBAR
-
         menu?.apply {
-
             setColorFilter(foreground)
 
             setOnClickListener {
-
                 DuniaIkanNavigation.showSidebar(
                     activity,
                     { isLightTheme(activity) },
@@ -223,14 +155,12 @@ object GlobalNavbar {
     }
 
     // =====================================================
-    // DROPDOWN SEARCH GLOBAL
+    // SEARCH DIALOG
     // =====================================================
 
     private fun showSearchDialog(activity: Activity) {
 
-        if (activity.isFinishing || activity.isDestroyed) {
-            return
-        }
+        if (activity.isFinishing || activity.isDestroyed) return
 
         val light = isLightTheme(activity)
 
@@ -264,18 +194,14 @@ object GlobalNavbar {
             Color.rgb(55, 77, 105)
         }
 
-        fun localDp(value: Int): Int {
-            return dp(activity, value)
-        }
+        fun localDp(value: Int): Int = dp(activity, value)
 
         fun rounded(
             color: Int,
             radius: Int,
             stroke: Int = Color.TRANSPARENT
         ): GradientDrawable {
-
             return GradientDrawable().apply {
-
                 setColor(color)
                 cornerRadius = localDp(radius).toFloat()
 
@@ -287,86 +213,46 @@ object GlobalNavbar {
 
         val dialog = Dialog(activity)
 
-        // =================================================
-        // DATA KATEGORI
-        // =================================================
-
         val categories = linkedMapOf(
-
             "JENIS IKAN" to listOf(
-                "Cupang",
-                "Channa",
-                "Arwana",
-                "Koi",
-                "Mas Koki",
-                "Louhan",
-                "Discus",
-                "Guppy",
-                "Tetra",
-                "Oscar & Bass",
-                "Manfish",
-                "Botia & Pleco",
-                "Rainbowfish",
-                "Ikan Badut",
-                "Blue & Yellow Tang",
+                "Cupang", "Channa", "Arwana", "Koi",
+                "Mas Koki", "Louhan", "Discus", "Guppy",
+                "Tetra", "Oscar & Bass", "Manfish",
+                "Botia & Pleco", "Rainbowfish",
+                "Ikan Badut", "Blue & Yellow Tang",
                 "Ikan Air Payau"
             ),
-
             "ALAT & KEBUTUHAN" to listOf(
-                "Filter Aquarium",
-                "Tank Aquarium",
-                "Pakan & Pelet",
-                "Perawatan Air"
+                "Filter Aquarium", "Tank Aquarium",
+                "Pakan & Pelet", "Perawatan Air"
             ),
-
             "TUMBUHAN & HIASAN" to listOf(
-                "Tanaman Hias",
-                "Anubias",
-                "Bucephalandra"
+                "Tanaman Hias", "Anubias", "Bucephalandra"
             )
         )
 
-        // =================================================
-        // BUKA KATALOG
-        // =================================================
-
         fun openCatalog(keyword: String) {
-
             val query = keyword.trim()
 
             if (query.isBlank()) {
-
                 Toast.makeText(
                     activity,
                     "Masukkan kata pencarian terlebih dahulu",
                     Toast.LENGTH_SHORT
                 ).show()
-
                 return
             }
 
             dialog.dismiss()
 
-            val intent = Intent(
-                activity,
-                KatalogActivity::class.java
-            ).apply {
-
-                putExtra(
-                    KatalogActivity.EXTRA_QUERY,
-                    query
-                )
-            }
-
-            activity.startActivity(intent)
+            activity.startActivity(
+                Intent(activity, KatalogActivity::class.java).apply {
+                    putExtra(KatalogActivity.EXTRA_QUERY, query)
+                }
+            )
         }
 
-        // =================================================
-        // ROOT DIALOG
-        // =================================================
-
         val container = LinearLayout(activity).apply {
-
             orientation = LinearLayout.VERTICAL
 
             setPadding(
@@ -376,88 +262,49 @@ object GlobalNavbar {
                 localDp(18)
             )
 
-            background = rounded(
-                surface,
-                22,
-                borderColor
-            )
-
+            background = rounded(surface, 22, borderColor)
             elevation = localDp(8).toFloat()
         }
 
-        // =================================================
-        // BAR PENCARIAN
-        // =================================================
-
         val searchRow = LinearLayout(activity).apply {
-
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
         val inputWrapper = LinearLayout(activity).apply {
-
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
 
-            setPadding(
-                localDp(12),
-                0,
-                localDp(10),
-                0
-            )
+            setPadding(localDp(12), 0, localDp(10), 0)
 
             background = rounded(
-                if (light) {
-                    Color.WHITE
-                } else {
-                    Color.rgb(9, 24, 43)
-                },
+                if (light) Color.WHITE else Color.rgb(9, 24, 43),
                 15,
                 Color.rgb(110, 195, 218)
             )
         }
 
         val searchIcon = TextView(activity).apply {
-
             text = "⌕"
             textSize = 27f
-
             gravity = Gravity.CENTER
-
-            setTextColor(
-                Color.rgb(55, 130, 150)
-            )
+            setTextColor(Color.rgb(55, 130, 150))
         }
 
         val input = EditText(activity).apply {
-
             hint = "Carikan, filter, aquascape, tanaman"
-
             textSize = 14f
-
             setSingleLine(true)
-
             imeOptions = EditorInfo.IME_ACTION_SEARCH
-
             setTextColor(primary)
 
             setHintTextColor(
-                if (light) {
-                    Color.rgb(155, 165, 178)
-                } else {
-                    Color.rgb(145, 160, 180)
-                }
+                if (light) Color.rgb(155, 165, 178)
+                else Color.rgb(145, 160, 180)
             )
 
             background = null
-
-            setPadding(
-                localDp(10),
-                0,
-                localDp(4),
-                0
-            )
+            setPadding(localDp(10), 0, localDp(4), 0)
         }
 
         inputWrapper.addView(
@@ -478,21 +325,12 @@ object GlobalNavbar {
         )
 
         val searchButton = TextView(activity).apply {
-
             text = "Cari"
             textSize = 14f
-
             typeface = Typeface.DEFAULT_BOLD
-
             gravity = Gravity.CENTER
-
             setTextColor(Color.WHITE)
-
-            background = rounded(
-                Color.rgb(24, 55, 94),
-                14
-            )
-
+            background = rounded(Color.rgb(24, 55, 94), 14)
             isClickable = true
             isFocusable = true
 
@@ -522,19 +360,12 @@ object GlobalNavbar {
 
         container.addView(searchRow)
 
-        // =================================================
-        // AREA KATEGORI
-        // =================================================
-
         val categoryArea = LinearLayout(activity).apply {
-
             orientation = LinearLayout.VERTICAL
         }
 
         val scrollView = ScrollView(activity).apply {
-
             isFillViewport = false
-
             overScrollMode = View.OVER_SCROLL_NEVER
 
             addView(
@@ -556,20 +387,11 @@ object GlobalNavbar {
             }
         )
 
-        // =================================================
-        // CHIP KATEGORI
-        // =================================================
-
         fun createChip(name: String): TextView {
-
             return TextView(activity).apply {
-
                 text = name
-
                 textSize = 13f
-
                 gravity = Gravity.CENTER
-
                 setTextColor(primary)
 
                 setPadding(
@@ -579,11 +401,7 @@ object GlobalNavbar {
                     localDp(9)
                 )
 
-                background = rounded(
-                    chipColor,
-                    30
-                )
-
+                background = rounded(chipColor, 30)
                 isClickable = true
                 isFocusable = true
 
@@ -593,30 +411,20 @@ object GlobalNavbar {
             }
         }
 
-        // =================================================
-        // CHIP WRAP OTOMATIS
-        // =================================================
-
         fun addChipSection(
             sectionTitle: String,
             names: List<String>
         ) {
-
             if (names.isEmpty()) return
 
             val section = LinearLayout(activity).apply {
-
                 orientation = LinearLayout.VERTICAL
             }
 
             val label = TextView(activity).apply {
-
                 text = sectionTitle
-
                 textSize = 11f
-
                 typeface = Typeface.DEFAULT_BOLD
-
                 setTextColor(secondary)
 
                 setPadding(
@@ -634,16 +442,13 @@ object GlobalNavbar {
                         localDp(80)
 
             var currentRow = LinearLayout(activity).apply {
-
                 orientation = LinearLayout.HORIZONTAL
-
                 gravity = Gravity.CENTER_VERTICAL
             }
 
             var usedWidth = 0
 
             names.forEach { name ->
-
                 val chip = createChip(name)
 
                 chip.measure(
@@ -663,19 +468,10 @@ object GlobalNavbar {
                     usedWidth + chipWidth > availableWidth &&
                     currentRow.childCount > 0
                 ) {
-
-                    section.addView(
-                        currentRow,
-                        LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            LinearLayout.LayoutParams.WRAP_CONTENT
-                        )
-                    )
+                    section.addView(currentRow)
 
                     currentRow = LinearLayout(activity).apply {
-
                         orientation = LinearLayout.HORIZONTAL
-
                         gravity = Gravity.CENTER_VERTICAL
                     }
 
@@ -688,7 +484,6 @@ object GlobalNavbar {
                         LinearLayout.LayoutParams.WRAP_CONTENT,
                         localDp(42)
                     ).apply {
-
                         marginEnd = localDp(6)
                         bottomMargin = localDp(6)
                     }
@@ -698,70 +493,36 @@ object GlobalNavbar {
             }
 
             if (currentRow.childCount > 0) {
-
-                section.addView(
-                    currentRow,
-                    LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    )
-                )
+                section.addView(currentRow)
             }
 
-            categoryArea.addView(
-                section,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-            )
+            categoryArea.addView(section)
         }
 
-        // =================================================
-        // FILTER KATEGORI SAAT MENGETIK
-        // =================================================
-
         fun updateCategories(query: String) {
-
             categoryArea.removeAllViews()
 
             val keyword = query.trim()
 
             categories.forEach { (title, items) ->
-
                 val filtered = if (keyword.isBlank()) {
-
                     items
-
                 } else {
-
                     items.filter {
-                        it.contains(
-                            keyword,
-                            ignoreCase = true
-                        )
+                        it.contains(keyword, ignoreCase = true)
                     }
                 }
 
                 if (filtered.isNotEmpty()) {
-
-                    addChipSection(
-                        title,
-                        filtered
-                    )
+                    addChipSection(title, filtered)
                 }
             }
 
             if (categoryArea.childCount == 0) {
-
                 val empty = TextView(activity).apply {
-
                     text = "Kategori tidak ditemukan"
-
                     textSize = 13f
-
                     setTextColor(secondary)
-
                     gravity = Gravity.CENTER
 
                     setPadding(
@@ -778,13 +539,8 @@ object GlobalNavbar {
 
         updateCategories("")
 
-        // =================================================
-        // LISTENER INPUT
-        // =================================================
-
         input.addTextChangedListener(
             object : android.text.TextWatcher {
-
                 override fun beforeTextChanged(
                     s: CharSequence?,
                     start: Int,
@@ -798,10 +554,7 @@ object GlobalNavbar {
                     before: Int,
                     count: Int
                 ) {
-
-                    updateCategories(
-                        s?.toString() ?: ""
-                    )
+                    updateCategories(s?.toString() ?: "")
                 }
 
                 override fun afterTextChanged(
@@ -810,41 +563,20 @@ object GlobalNavbar {
             }
         )
 
-        // =================================================
-        // ENTER KEYBOARD
-        // =================================================
-
         input.setOnEditorActionListener { _, actionId, _ ->
-
             if (
                 actionId == EditorInfo.IME_ACTION_SEARCH ||
                 actionId == EditorInfo.IME_ACTION_DONE
             ) {
-
-                openCatalog(
-                    input.text.toString()
-                )
-
+                openCatalog(input.text.toString())
                 true
-
             } else {
                 false
             }
         }
 
-        // =================================================
-        // WRAPPER AGAR PANEL PUNYA MARGIN KIRI-KANAN
-        // =================================================
-
         val dialogRoot = FrameLayout(activity).apply {
-
-            setPadding(
-                localDp(20),
-                0,
-                localDp(20),
-                0
-            )
-
+            setPadding(localDp(20), 0, localDp(20), 0)
             setBackgroundColor(Color.TRANSPARENT)
 
             addView(
@@ -857,22 +589,14 @@ object GlobalNavbar {
         }
 
         dialog.setContentView(dialogRoot)
-
         dialog.setCancelable(true)
         dialog.setCanceledOnTouchOutside(true)
-
         dialog.show()
 
         dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
 
-            setBackgroundDrawableResource(
-                android.R.color.transparent
-            )
-
-            addFlags(
-                WindowManager.LayoutParams.FLAG_DIM_BEHIND
-            )
-
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             setDimAmount(0.35f)
 
             setLayout(
@@ -881,9 +605,7 @@ object GlobalNavbar {
             )
 
             attributes = attributes.apply {
-
                 gravity = Gravity.TOP
-
                 y = localDp(75)
             }
 
@@ -892,10 +614,7 @@ object GlobalNavbar {
             )
         }
 
-        // Fokus input tanpa memaksa keyboard langsung muncul
-
         input.post {
-
             if (dialog.isShowing) {
                 input.requestFocus()
             }
@@ -918,7 +637,6 @@ object GlobalNavbar {
         activity: Activity,
         currentPage: String
     ) {
-
         val bottomNav = activity.findViewById<View>(
             R.id.bottomNav
         ) ?: return
@@ -933,18 +651,14 @@ object GlobalNavbar {
             Color.rgb(170, 184, 204)
         }
 
-        // BACKGROUND NAVBAR BAWAH
-
         bottomNav.setBackgroundColor(
-            if (light) {
-                Color.WHITE
-            } else {
-                Color.rgb(8, 20, 38)
-            }
+            if (light) Color.WHITE
+            else Color.rgb(8, 20, 38)
         )
 
-        val items = listOf(
+        bottomNav.elevation = dp(activity, 8).toFloat()
 
+        val items = listOf(
             NavItem(
                 R.id.navHome,
                 R.id.indicatorHome,
@@ -952,7 +666,6 @@ object GlobalNavbar {
                 R.id.labelNavHome,
                 "home"
             ),
-
             NavItem(
                 R.id.navCatalog,
                 R.id.indicatorCatalog,
@@ -960,7 +673,6 @@ object GlobalNavbar {
                 R.id.labelNavCatalog,
                 "catalog"
             ),
-
             NavItem(
                 R.id.navGuide,
                 R.id.indicatorGuide,
@@ -968,7 +680,6 @@ object GlobalNavbar {
                 R.id.labelNavGuide,
                 "guide"
             ),
-
             NavItem(
                 R.id.navProfile,
                 R.id.indicatorProfile,
@@ -999,7 +710,10 @@ object GlobalNavbar {
             val selected = currentPage.equals(
                 item.destination,
                 ignoreCase = true
-            )
+            ) || (
+                    item.destination == "home" &&
+                            currentPage.equals("main", ignoreCase = true)
+                    )
 
             val color = if (selected) {
                 selectedColor
@@ -1007,27 +721,22 @@ object GlobalNavbar {
                 normalColor
             }
 
-            // INDIKATOR AKTIF
-
             indicator?.apply {
-
                 visibility = if (selected) {
                     View.VISIBLE
                 } else {
                     View.INVISIBLE
                 }
 
-                setBackgroundColor(selectedColor)
+                background = GradientDrawable().apply {
+                    setColor(selectedColor)
+                    cornerRadius = dp(activity, 3).toFloat()
+                }
             }
-
-            // WARNA ICON
 
             icon?.setColorFilter(color)
 
-            // WARNA LABEL
-
             label?.apply {
-
                 setTextColor(color)
 
                 typeface = if (selected) {
@@ -1037,10 +746,7 @@ object GlobalNavbar {
                 }
             }
 
-            // KLIK MENU
-
             container.setOnClickListener {
-
                 navigate(
                     activity,
                     item.destination,
@@ -1059,16 +765,6 @@ object GlobalNavbar {
         destination: String,
         currentPage: String
     ) {
-
-        if (
-            destination.equals(
-                currentPage,
-                ignoreCase = true
-            )
-        ) {
-            return
-        }
-
         DuniaIkanNavigation.navigateTo(
             activity,
             destination,
@@ -1077,20 +773,16 @@ object GlobalNavbar {
     }
 
     // =====================================================
-    // GANTI TEMA
+    // TEMA
     // =====================================================
 
     fun toggleTheme(activity: Activity) {
-
         val prefs = activity.getSharedPreferences(
             PREF_THEME,
             Activity.MODE_PRIVATE
         )
 
-        val currentLight = prefs.getBoolean(
-            KEY_LIGHT,
-            false
-        )
+        val currentLight = prefs.getBoolean(KEY_LIGHT, true)
 
         prefs.edit()
             .putBoolean(KEY_LIGHT, !currentLight)

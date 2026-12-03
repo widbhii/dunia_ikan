@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- INTERNET UNTUK KONEKSI KE LARAVEL API -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application
@@ -41,9 +42,15 @@
             android:name=".RegisterActivity"
             android:exported="false" />
 
-        <!-- MAIN / BERANDA -->
+        <!-- MAIN / BERANDA PEMBELI -->
         <activity
             android:name=".MainActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- DASHBOARD PENJUAL -->
+        <activity
+            android:name=".SellerDashboardActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

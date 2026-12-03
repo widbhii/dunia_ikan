@@ -1,11 +1,13 @@
-
 package com.widya.duniaikan
 
+import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.widget.*
@@ -103,7 +105,6 @@ class CartActivity : ComponentActivity() {
             setBackgroundColor(bg)
         }
 
-        // NAVBAR ATAS
         val topNav = layoutInflater.inflate(
             R.layout.view_top_nav,
             root,
@@ -112,13 +113,9 @@ class CartActivity : ComponentActivity() {
 
         root.addView(
             topNav,
-            LinearLayout.LayoutParams(
-                -1,
-                -2
-            )
+            LinearLayout.LayoutParams(-1, -2)
         )
 
-        // KONTEN UTAMA
         val pageContent = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(
@@ -130,7 +127,6 @@ class CartActivity : ComponentActivity() {
             setBackgroundColor(bg)
         }
 
-        // HEADER HALAMAN
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -145,11 +141,7 @@ class CartActivity : ComponentActivity() {
 
         header.addView(
             title,
-            LinearLayout.LayoutParams(
-                0,
-                -2,
-                1f
-            )
+            LinearLayout.LayoutParams(0, -2, 1f)
         )
 
         val clear = text(
@@ -158,14 +150,10 @@ class CartActivity : ComponentActivity() {
             accent,
             true
         ).apply {
-            setPadding(
-                dp(8),
-                dp(8),
-                0,
-                dp(8)
-            )
+            setPadding(dp(8), dp(8), 0, dp(8))
 
             setOnClickListener {
+
                 if (CartStore.getAll(this@CartActivity).isEmpty()) {
                     Toast.makeText(
                         this@CartActivity,
@@ -195,16 +183,10 @@ class CartActivity : ComponentActivity() {
                 13,
                 secondary
             ).apply {
-                setPadding(
-                    0,
-                    dp(5),
-                    0,
-                    dp(16)
-                )
+                setPadding(0, dp(5), 0, dp(16))
             }
         )
 
-        // DAFTAR PRODUK
         val scroll = ScrollView(this).apply {
             clipToPadding = false
             isFillViewport = true
@@ -218,14 +200,9 @@ class CartActivity : ComponentActivity() {
 
         pageContent.addView(
             scroll,
-            LinearLayout.LayoutParams(
-                -1,
-                0,
-                1f
-            )
+            LinearLayout.LayoutParams(-1, 0, 1f)
         )
 
-        // FOOTER TOTAL BELANJA
         val footer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(
@@ -238,11 +215,7 @@ class CartActivity : ComponentActivity() {
         }
 
         footer.addView(
-            text(
-                "Total Belanja",
-                13,
-                secondary
-            )
+            text("Total Belanja", 13, secondary)
         )
 
         totalText = text(
@@ -262,52 +235,32 @@ class CartActivity : ComponentActivity() {
             typeface = Typeface.DEFAULT_BOLD
             background = rounded(accent, 12)
 
-            setPadding(
-                0,
-                dp(14),
-                0,
-                dp(14)
-            )
+            setPadding(0, dp(14), 0, dp(14))
 
             setOnClickListener {
                 placeOrder()
             }
         }
 
-        val checkoutLp = LinearLayout.LayoutParams(
-            -1,
-            -2
-        )
-
-        checkoutLp.topMargin = dp(12)
-
         footer.addView(
             checkoutButton,
-            checkoutLp
+            LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = dp(12)
+            }
         )
-
-        val footerLp = LinearLayout.LayoutParams(
-            -1,
-            -2
-        )
-
-        footerLp.topMargin = dp(12)
 
         pageContent.addView(
             footer,
-            footerLp
+            LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = dp(12)
+            }
         )
 
         root.addView(
             pageContent,
-            LinearLayout.LayoutParams(
-                -1,
-                0,
-                1f
-            )
+            LinearLayout.LayoutParams(-1, 0, 1f)
         )
 
-        // NAVBAR BAWAH
         val bottomNav = layoutInflater.inflate(
             R.layout.view_bottom_nav,
             root,
@@ -316,17 +269,17 @@ class CartActivity : ComponentActivity() {
 
         root.addView(
             bottomNav,
-            LinearLayout.LayoutParams(
-                -1,
-                -2
-            )
+            LinearLayout.LayoutParams(-1, -2)
         )
 
         setContentView(root)
 
-        // AKTIFKAN NAVBAR GLOBAL
         GlobalNavbar.setup(this, "cart")
     }
+
+    // =====================================================
+    // PROSES CHECKOUT
+    // =====================================================
 
     private fun placeOrder() {
 
@@ -345,7 +298,6 @@ class CartActivity : ComponentActivity() {
 
         val email = UserSession.getEmail(this)
 
-        // LOGIN DIPERLUKAN SEBELUM CHECKOUT
         if (email.isNullOrBlank()) {
 
             isCheckoutInProgress = true
@@ -362,48 +314,304 @@ class CartActivity : ComponentActivity() {
             return
         }
 
-        isCheckoutInProgress = true
-        checkoutButton.isEnabled = false
-        checkoutButton.alpha = 0.6f
+        showCheckoutForm(email, items)
+    }
 
-        val order = OrderStore.create(
-            this,
-            email,
-            items
+    private fun showCheckoutForm(
+        email: String,
+        items: List<CartStore.Item>
+    ) {
+
+        val prefs = getSharedPreferences(
+            "dunia_ikan_checkout",
+            MODE_PRIVATE
         )
 
-        if (order == null) {
-            isCheckoutInProgress = false
-            checkoutButton.isEnabled = true
-            checkoutButton.alpha = 1f
+        val savedName = prefs.getString(
+            "full_name",
+            UserSession.getName(this) ?: ""
+        ) ?: ""
 
-            Toast.makeText(
-                this,
-                "Gagal membuat pesanan",
-                Toast.LENGTH_SHORT
-            ).show()
+        val savedPhone = prefs.getString("phone", "") ?: ""
+        val savedAddress = prefs.getString("address", "") ?: ""
 
-            return
+        val form = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(10), dp(22), dp(8))
         }
 
-        // KERANJANG DIKOSONGKAN SETELAH PESANAN TERSIMPAN
-        CartStore.clear(this)
-
-        Toast.makeText(
-            this,
-            "Pesanan berhasil dibuat!",
-            Toast.LENGTH_SHORT
-        ).show()
-
-        startActivity(
-            Intent(
-                this,
-                OrdersActivity::class.java
+        fun addLabel(value: String) {
+            form.addView(
+                TextView(this).apply {
+                    text = value
+                    textSize = 13f
+                    setTextColor(primary)
+                    setTypeface(null, Typeface.BOLD)
+                    setPadding(0, dp(12), 0, dp(6))
+                }
             )
+        }
+
+        fun createInput(
+            hintText: String,
+            value: String,
+            inputType: Int = InputType.TYPE_CLASS_TEXT
+        ): EditText {
+
+            return EditText(this).apply {
+                hint = hintText
+                setText(value)
+                textSize = 14f
+                setTextColor(primary)
+                setHintTextColor(secondary)
+                this.inputType = inputType
+
+                setPadding(
+                    dp(12),
+                    dp(11),
+                    dp(12),
+                    dp(11)
+                )
+
+                background = rounded(
+                    if (isLight) {
+                        Color.rgb(242, 246, 250)
+                    } else {
+                        Color.rgb(27, 48, 73)
+                    },
+                    10
+                )
+            }
+        }
+
+        // NAMA LENGKAP
+        addLabel("Nama Lengkap *")
+
+        val nameInput = createInput(
+            "Masukkan nama lengkap",
+            savedName
         )
 
-        finish()
+        nameInput.setSingleLine(true)
+
+        form.addView(
+            nameInput,
+            LinearLayout.LayoutParams(-1, dp(52))
+        )
+
+        // NOMOR HP
+        addLabel("Nomor HP *")
+
+        val phoneInput = createInput(
+            "Contoh: 081234567890",
+            savedPhone,
+            InputType.TYPE_CLASS_PHONE
+        )
+
+        phoneInput.setSingleLine(true)
+
+        form.addView(
+            phoneInput,
+            LinearLayout.LayoutParams(-1, dp(52))
+        )
+
+        // ALAMAT LENGKAP
+        addLabel("Alamat Lengkap *")
+
+        val addressInput = createInput(
+            "Nama jalan, nomor rumah, RT/RW, kecamatan, kota, dan kode pos",
+            savedAddress,
+            InputType.TYPE_CLASS_TEXT or
+                    InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        ).apply {
+            minLines = 3
+            maxLines = 4
+            gravity = Gravity.TOP or Gravity.START
+        }
+
+        form.addView(
+            addressInput,
+            LinearLayout.LayoutParams(-1, dp(105))
+        )
+
+        // METODE PEMBAYARAN
+        addLabel("Metode Pembayaran *")
+
+        val paymentGroup = RadioGroup(this).apply {
+            orientation = RadioGroup.VERTICAL
+        }
+
+        val paymentOptions = listOf(
+            "COD (Bayar di Tempat)",
+            "Transfer Bank",
+            "QRIS"
+        )
+
+        paymentOptions.forEachIndexed { index, method ->
+
+            val radio = RadioButton(this).apply {
+                id = View.generateViewId()
+                text = method
+                textSize = 14f
+                setTextColor(primary)
+                buttonTintList = ColorStateList.valueOf(accent)
+
+                setPadding(
+                    dp(4),
+                    dp(8),
+                    dp(4),
+                    dp(8)
+                )
+            }
+
+            paymentGroup.addView(radio)
+
+            if (index == 0) {
+                paymentGroup.check(radio.id)
+            }
+        }
+
+        form.addView(
+            paymentGroup,
+            LinearLayout.LayoutParams(-1, -2)
+        )
+
+        form.addView(
+            TextView(this).apply {
+                text = "* Semua data wajib diisi untuk melanjutkan pembelian."
+                textSize = 11f
+                setTextColor(secondary)
+                setPadding(0, dp(10), 0, 0)
+            }
+        )
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Data Pengiriman")
+            .setMessage("Lengkapi informasi penerima pesananmu.")
+            .setView(form)
+            .setNegativeButton("Batal", null)
+            .setPositiveButton("Buat Pesanan", null)
+            .create()
+
+        dialog.setOnShowListener {
+
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener {
+
+                    val fullName = nameInput.text.toString().trim()
+                    val phone = phoneInput.text.toString().trim()
+                    val address = addressInput.text.toString().trim()
+
+                    val phoneDigits = phone.filter {
+                        it.isDigit()
+                    }
+
+                    if (fullName.length < 3) {
+                        nameInput.error =
+                            "Masukkan nama lengkap yang valid"
+                        nameInput.requestFocus()
+                        return@setOnClickListener
+                    }
+
+                    if (phoneDigits.length !in 9..15) {
+                        phoneInput.error =
+                            "Nomor HP harus terdiri dari 9-15 digit"
+                        phoneInput.requestFocus()
+                        return@setOnClickListener
+                    }
+
+                    if (address.length < 10) {
+                        addressInput.error =
+                            "Masukkan alamat lengkap"
+                        addressInput.requestFocus()
+                        return@setOnClickListener
+                    }
+
+                    val selectedPaymentId =
+                        paymentGroup.checkedRadioButtonId
+
+                    if (selectedPaymentId == -1) {
+                        Toast.makeText(
+                            this,
+                            "Pilih metode pembayaran terlebih dahulu",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@setOnClickListener
+                    }
+
+                    val selectedPayment = findViewById<RadioButton>(
+                        selectedPaymentId
+                    ).text.toString()
+
+                    if (isCheckoutInProgress) {
+                        return@setOnClickListener
+                    }
+
+                    isCheckoutInProgress = true
+                    checkoutButton.isEnabled = false
+                    checkoutButton.alpha = 0.6f
+
+                    val order = OrderStore.create(
+                        this,
+                        email,
+                        items,
+                        fullName,
+                        phone,
+                        address,
+                        selectedPayment
+                    )
+
+                    if (order == null) {
+
+                        isCheckoutInProgress = false
+                        checkoutButton.isEnabled = true
+                        checkoutButton.alpha = 1f
+
+                        Toast.makeText(
+                            this,
+                            "Gagal membuat pesanan",
+                            Toast.LENGTH_SHORT
+                        ).show()
+
+                        dialog.dismiss()
+                        return@setOnClickListener
+                    }
+
+                    prefs.edit()
+                        .putString("full_name", fullName)
+                        .putString("phone", phone)
+                        .putString("address", address)
+                        .apply()
+
+                    UserSession.saveName(this, fullName)
+
+                    CartStore.clear(this)
+
+                    Toast.makeText(
+                        this,
+                        "Pesanan berhasil dibuat!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+
+                    dialog.dismiss()
+
+                    startActivity(
+                        Intent(
+                            this,
+                            OrdersActivity::class.java
+                        )
+                    )
+
+                    finish()
+                }
+        }
+
+        dialog.show()
     }
+
+    // =====================================================
+    // TAMPILAN ITEM KERANJANG
+    // =====================================================
 
     private fun renderItems() {
 
@@ -426,11 +634,7 @@ class CartActivity : ComponentActivity() {
             }
 
             empty.addView(
-                text(
-                    "🛒",
-                    48,
-                    secondary
-                ).apply {
+                text("🛒", 48, secondary).apply {
                     gravity = Gravity.CENTER
                 }
             )
@@ -443,13 +647,7 @@ class CartActivity : ComponentActivity() {
                     true
                 ).apply {
                     gravity = Gravity.CENTER
-
-                    setPadding(
-                        0,
-                        dp(12),
-                        0,
-                        dp(6)
-                    )
+                    setPadding(0, dp(12), 0, dp(6))
                 }
             )
 
@@ -506,12 +704,7 @@ class CartActivity : ComponentActivity() {
                     12,
                     secondary
                 ).apply {
-                    setPadding(
-                        0,
-                        dp(4),
-                        0,
-                        dp(7)
-                    )
+                    setPadding(0, dp(4), 0, dp(7))
                 }
             )
 
@@ -530,13 +723,11 @@ class CartActivity : ComponentActivity() {
             }
 
             val minus = smallButton("−") {
-
                 CartStore.changeQuantity(
                     this@CartActivity,
                     item.id,
                     -1
                 )
-
                 renderItems()
             }
 
@@ -550,47 +741,32 @@ class CartActivity : ComponentActivity() {
             }
 
             val plus = smallButton("+") {
-
                 CartStore.changeQuantity(
                     this@CartActivity,
                     item.id,
                     1
                 )
-
                 renderItems()
             }
 
             controls.addView(
                 minus,
-                LinearLayout.LayoutParams(
-                    dp(38),
-                    dp(36)
-                )
+                LinearLayout.LayoutParams(dp(38), dp(36))
             )
 
             controls.addView(
                 qty,
-                LinearLayout.LayoutParams(
-                    dp(42),
-                    dp(36)
-                )
+                LinearLayout.LayoutParams(dp(42), dp(36))
             )
 
             controls.addView(
                 plus,
-                LinearLayout.LayoutParams(
-                    dp(38),
-                    dp(36)
-                )
+                LinearLayout.LayoutParams(dp(38), dp(36))
             )
 
             controls.addView(
                 View(this),
-                LinearLayout.LayoutParams(
-                    0,
-                    1,
-                    1f
-                )
+                LinearLayout.LayoutParams(0, 1, 1f)
             )
 
             val remove = text(
@@ -599,48 +775,31 @@ class CartActivity : ComponentActivity() {
                 Color.rgb(220, 65, 65),
                 true
             ).apply {
-                setPadding(
-                    dp(8),
-                    dp(8),
-                    0,
-                    dp(8)
-                )
+                setPadding(dp(8), dp(8), 0, dp(8))
 
                 setOnClickListener {
-
                     CartStore.remove(
                         this@CartActivity,
                         item.id
                     )
-
                     renderItems()
                 }
             }
 
             controls.addView(remove)
 
-            val controlLp = LinearLayout.LayoutParams(
-                -1,
-                -2
-            )
-
-            controlLp.topMargin = dp(12)
-
             card.addView(
                 controls,
-                controlLp
+                LinearLayout.LayoutParams(-1, -2).apply {
+                    topMargin = dp(12)
+                }
             )
-
-            val cardLp = LinearLayout.LayoutParams(
-                -1,
-                -2
-            )
-
-            cardLp.bottomMargin = dp(12)
 
             content.addView(
                 card,
-                cardLp
+                LinearLayout.LayoutParams(-1, -2).apply {
+                    bottomMargin = dp(12)
+                }
             )
         }
 
@@ -649,6 +808,10 @@ class CartActivity : ComponentActivity() {
         checkoutButton.isEnabled = true
         checkoutButton.alpha = 1f
     }
+
+    // =====================================================
+    // KOMPONEN TAMPILAN
+    // =====================================================
 
     private fun smallButton(
         label: String,
